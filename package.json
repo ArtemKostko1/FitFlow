@@ -1,0 +1,27 @@
+{
+  "name": "fitflow",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=22.13.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "npm run web --workspace @fitflow/mobile",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "turbo run format:check && prettier --check .",
+    "build": "turbo run build"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0",
+    "turbo": "^2.0.0"
+  }
+}

@@ -1,0 +1,39 @@
+# FitFlow
+
+FitFlow is a cross-platform fitness training application, developed as a university project and portfolio MVP.
+
+Currently implemented: a minimal Expo app with a FitFlow placeholder, shared development configuration, and workspace tooling. Training features and other application functionality are planned for later milestones.
+
+## Stack and structure
+
+Expo, React Native, TypeScript, npm workspaces, Turborepo, ESLint and Prettier.
+
+- `apps/mobile` ? Expo application for Android, iOS and web.
+- `packages/eslint-config` ? shared lint rules.
+- `packages/prettier-config` ? shared formatting rules.
+- `packages/typescript-config` ? shared TypeScript settings.
+
+## Getting started
+
+Install Node.js 22.13 or newer and npm 11 (the workspace specifies npm 11.20.0). Use an Android emulator or device, or macOS with an iOS simulator, to run native targets.
+
+```sh
+npm install
+npm run dev
+npm run dev:web
+```
+
+The Expo development server provides instructions for opening Android and iOS.
+
+## Quality and build
+
+```sh
+npm run lint
+npm run typecheck
+npm run format
+npm run format:check
+npm run build
+npx expo-doctor apps/mobile
+```
+
+The build exports the web app to `apps/mobile/dist`.
