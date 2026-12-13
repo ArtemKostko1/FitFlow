@@ -1,0 +1,4 @@
+{
+  "extends": "@fitflow/typescript-config/react-native.json",
+  "include": ["**/*.ts", "**/*.tsx"]
+}
