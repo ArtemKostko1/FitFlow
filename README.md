@@ -8,14 +8,14 @@ Currently implemented: a minimal Expo app with a FitFlow placeholder, shared dev
 
 Expo, React Native, TypeScript, npm workspaces, Turborepo, ESLint and Prettier.
 
-- `apps/mobile` ? Expo application for Android, iOS and web.
-- `packages/eslint-config` ? shared lint rules.
-- `packages/prettier-config` ? shared formatting rules.
-- `packages/typescript-config` ? shared TypeScript settings.
+- `apps/mobile` - Expo application for Android, iOS and web.
+- `packages/eslint-config` - shared lint rules.
+- `packages/prettier-config` - shared formatting rules.
+- `packages/typescript-config` - shared TypeScript settings.
 
 ## Getting started
 
-Install Node.js 22.13 or newer and npm 11 (the workspace specifies npm 11.20.0). Use an Android emulator or device, or macOS with an iOS simulator, to run native targets.
+Use Node.js ^22.13.0, ^24.3.0, or ^26.0.0 and npm 11 (the workspace specifies npm 11.20.0). Node.js 26.12.1 is the recommended version in `.nvmrc`. Use an Android emulator or device, or macOS with an iOS simulator, to run native targets.
 
 ```sh
 npm install
