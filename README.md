@@ -37,3 +37,9 @@ npx expo-doctor apps/mobile
 ```
 
 The build exports the web app to `apps/mobile/dist`.
+
+## Project Documentation
+
+- [Project context](docs/PROJECT.md) and [architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md), [development log](docs/DEVELOPMENT_LOG.md), and [technical debt](docs/TECHNICAL_DEBT.md)
+- [Lab 3 requirements](docs/requirements/lab-03.md) and [design system](docs/design/DESIGN_SYSTEM.md)

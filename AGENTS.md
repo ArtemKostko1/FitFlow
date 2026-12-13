@@ -40,3 +40,7 @@ Keep persistent engineering instructions in `AGENTS.md`. Store laboratory requir
 ## Definition of Done
 
 A task is done when approved requirements and architectural constraints are met; applicable static checks have passed; manual test scenarios are prepared when needed; no out-of-scope changes were made; findings and limitations are documented; and the result is ready for independent review and owner acceptance.
+
+## Project Documentation
+
+Use [project context](docs/PROJECT.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [development log](docs/DEVELOPMENT_LOG.md), [technical debt](docs/TECHNICAL_DEBT.md), [lab 3 requirements](docs/requirements/lab-03.md), and [design system](docs/design/DESIGN_SYSTEM.md) as task context. Apply only approved requirements for the current stage, distinguish plans from implemented behavior, and update the log after each task without treating implementation as owner acceptance.

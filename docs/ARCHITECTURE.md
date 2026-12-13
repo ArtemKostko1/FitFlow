@@ -1,0 +1,15 @@
+# Архитектура FitFlow
+
+## Сейчас
+
+Один Git-репозиторий организован как Turborepo Monorepo с npm Workspaces (`apps/*`, `packages/*`) и единым корневым `package-lock.json`. `apps/mobile` содержит Expo, React Native и TypeScript; `index.ts` регистрирует корневой `App.tsx`. Пакеты `packages/eslint-config`, `packages/prettier-config` и `packages/typescript-config` предоставляют общие настройки. TypeScript использует Strict Mode и Expo base. Зависимости подбираются с учётом совместимости с Expo.
+
+В зафиксированном lockfile: Expo 58.1.3, React Native 0.88.2, React 19.3.0, TypeScript 6.0.3 и Turbo 2.11.14. Источники актуальных ограничений и команд — `package.json`, `apps/mobile/package.json` и `package-lock.json`; Node.js допускается в диапазонах `^22.13.0 || ^24.3.0 || ^26.0.0`, рекомендуется 26.12.1, npm — 11 (в `packageManager` указан 11.20.0).
+
+Корневые команды проверок: `npm run lint`, `npm run typecheck`, `npm run format:check`; `npm run dev` запускает среду разработки, `npm run build` — сборку. Запуск приложения и серверов выполняет владелец, как определено в [AGENTS.md](../AGENTS.md).
+
+## Направление развития
+
+Начиная с ЛР № 6 планируется `apps/api` на Node.js и Express, с ЛР № 7 — SQLite. Это планы, а не существующие компоненты. Архитектура backend, схема базы данных, API-контракты и дополнительные workspace-пакеты пока не определены.
+
+Принципы: минимально необходимая архитектура; композиция и переиспользование компонентов; разделение ответственности; отсутствие преждевременных абстракций; постепенное расширение; нативные средства React Native. Основные интерфейсы строятся адаптивно, без фиксированных экранных координат X/Y.
