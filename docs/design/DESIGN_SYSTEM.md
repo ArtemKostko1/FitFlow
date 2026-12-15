@@ -41,3 +41,15 @@ Inter указан в макете, но файлы шрифта и его по�
 Целевые варианты Figma: Button — Primary, Secondary, Disabled; Input — Default, Error; TimerButton — Start, Pause, Resume, Completed; CompleteWorkoutButton — Default, Loading; ProgramCard — Default, Favorite; WorkoutControls — Idle, Running, Paused, Processing. Эти варианты не означают, что все они реализуются на ЛР № 3.
 
 Экраны: Registration, Programs, Exercise, Progress и Profile. Подробные визуальные параметры, не указанные выше, требуют уточнения по Figma; ссылка и доступ к макету в текущем задании не предоставлены. Спецификация этапа — [ЛР № 3](../requirements/lab-03.md).
+
+## Реализованные компоненты LR3-03
+
+Компоненты экспортируются из `apps/mobile/components`; текст использует системный шрифт, размеры и цвета — токены темы. Для тонких границ добавлен `colors.border` (`#D1D5DB`) по доступным PNG. Для неактивной кнопки используются фон `background`, граница `border` и вторичный цвет текста.
+
+- `Button`: `label: string`, `variant?: 'primary' | 'secondary' | 'danger'`, `disabled?: boolean`, `onPress?: () => void`. По умолчанию primary; disabled блокирует нажатие.
+- `InputPreview`: `label: string`, `placeholder: string`. Статичное представление, не поле ввода.
+- `ProgramCard`: `title: string`, `durationMinutes: number`, `level: string`, `isFavorite: boolean`, `onStart?: () => void`. Сердце только отображает состояние.
+- `NavigationBar`: `activeTab: NavigationTab`, `onTabPress: (tab: NavigationTab) => void`; `NavigationTab` — `Programs | Progress | Profile`. Нажатие активного пункта не вызывает callback.
+- `ScreenContainer`: `children: ReactNode`; адаптивный контейнер с общим фоном и боковыми отступами, без встроенной прокрутки или Safe Area.
+
+`App.tsx` временно демонстрирует компоненты и не реализует экраны или навигацию. PNG пяти экранов доступны в `docs/design/screens/`. Отдельные UI Kit и каталог `components/` с дизайн-спецификациями отсутствуют; доступ к Figma не предоставлен. Поэтому детали состояний и точное визуальное соответствие требуют проверки владельцем.
