@@ -4,15 +4,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '../theme';
 
-export type ScreenContainerProps = { children: ReactNode; footer?: ReactNode };
+export type ScreenContainerProps = {
+  children: ReactNode;
+  footer?: ReactNode;
+  includeTopInset?: boolean;
+};
 
-export function ScreenContainer({ children, footer }: ScreenContainerProps) {
+export function ScreenContainer({
+  children,
+  footer,
+  includeTopInset = false,
+}: ScreenContainerProps) {
   const hasFooter = footer != null;
 
   return (
     <View style={styles.container}>
       <SafeAreaView
-        edges={hasFooter ? ['left', 'right'] : ['left', 'right', 'bottom']}
+        edges={{
+          top: includeTopInset ? 'additive' : 'off',
+          left: 'additive',
+          right: 'additive',
+          bottom: hasFooter ? 'off' : 'additive',
+        }}
         style={styles.content}
       >
         {children}

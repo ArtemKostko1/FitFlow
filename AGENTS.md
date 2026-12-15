@@ -20,7 +20,7 @@ Only the project owner runs Git commands, including status, diff, add, commit, p
 
 ## Branches and Review
 
-Use short, functional English branch names in kebab-case; omit laboratory numbers and task IDs. Only the owner performs Git operations. Merge feature branches through Pull Requests. Comprehensive independent code review is planned for LR3-09.
+Use short, functional English branch names in kebab-case with one of the prefixes `feat/`, `fix/`, `ref/`, `docs/`, `chore/`, or `test/`; omit laboratory numbers and task IDs. Only the owner performs Git operations. Merge feature branches through Pull Requests. Comprehensive independent code review is planned for LR3-09.
 
 ## Commands and Validation
 

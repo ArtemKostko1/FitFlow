@@ -16,7 +16,7 @@
 
 ## Milestone 1 — ЛР № 3
 
-Статичный интерфейс: JSX, функциональные компоненты, props, `StyleSheet.create`, Flexbox, локальные данные, `Array.map` и React Navigation Native Stack. Подробности и критерии — в [спецификации](requirements/lab-03.md).
+Интерфейс с неуправляемыми редактируемыми полями регистрации (расширение, утверждённое владельцем): JSX, функциональные компоненты, props, `StyleSheet.create`, Flexbox, локальные данные, `Array.map` и React Navigation Native Stack. Подробности и критерии — в [спецификации](requirements/lab-03.md).
 
 ## Milestone 2 — ЛР № 4
 
