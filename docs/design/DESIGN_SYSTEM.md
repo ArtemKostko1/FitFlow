@@ -32,7 +32,7 @@ Inter указан в макете, но файлы шрифта и его по�
 
 Токены находятся в `apps/mobile/theme` и экспортируются через `index.ts`: `colors`, `typography`, `spacing` и `dimensions`. Имена цветов соответствуют таблице выше: `primary`, `background`, `surface`, `text`, `textSecondary`, `error`. Стили типографики содержат указанные размер, вес и высоту строки в единицах React Native; семейство шрифта не задано.
 
-Шкала `spacing`: `xs` — 4, `sm` — 8, `md` — 12, `lg` — 16, `xl` — 24, `xxl` — 32, `xxxl` — 40, `xxxxl` — 48. `dimensions` содержит `buttonHeight` и `inputHeight` — 48, `borderRadius` — 8, `screenPadding` — 24, `cardPadding` — 16 и `navigationHeight` — 72.
+Шкала `spacing`: `xs` — 4, `sm` — 8, `md` — 12, `lg` — 16, `xl` — 24, `xxl` — 32, `xxxl` — 40, `xxxxl` — 48. `dimensions` содержит `buttonHeight` и `inputHeight` — 48, `borderRadius` — 8, `screenPadding` — 24, `cardPadding` — 16 и `navigationHeight` — 72 и `navigationIconSize` — 24.
 
 Импортируйте общие значения из `theme` и используйте их в стилях вместо повторения параметров. Размеры задаются в логических единицах React Native; ширина экранов и контента остаётся адаптивной, компоновка строится через Flexbox.
 
@@ -49,7 +49,7 @@ Inter указан в макете, но файлы шрифта и его по�
 - `Button`: `label: string`, `variant?: 'primary' | 'secondary' | 'danger'`, `disabled?: boolean`, `onPress?: () => void`. По умолчанию primary; disabled блокирует нажатие.
 - `Input`: `label: string` и стандартные `TextInputProps`, включая `value`, `onChangeText` и `style`; редактируемое поле с доступной подписью. На регистрации поля не управляются состоянием React.
 - `ProgramCard`: `title: string`, `durationMinutes: number`, `level: string`, `isFavorite: boolean`, `onStart?: () => void`. Сердце только отображает состояние.
-- `NavigationBar`: `activeTab: NavigationTab`, `onTabPress: (tab: NavigationTab) => void`; `NavigationTab` — `Programs | Progress | Profile`. Нажатие активного пункта не вызывает callback.
+- `NavigationBar`: `activeTab: NavigationTab`, `onTabPress: (tab: NavigationTab) => void`; `NavigationTab` — `Programs | Progress | Profile`. Нажатие активного пункта не вызывает callback. Контурные иконки гантели, графика и пользователя отображаются через React Native Image из локальных прозрачных PNG (1x, 2x, 3x); они выполнены с толщиной линии 2 dp, размером 24 dp и отступом 4 dp до подписи. `tintColor` задаёт тот же активный или неактивный цвет, что и текст.
 - `ScreenContainer`: `children: ReactNode`, `footer?: ReactNode`, `includeTopInset?: boolean`; область контента имеет боковые отступы 24 и занимает свободное место, footer расположен отдельно по всей ширине с верхней границей и белым фоном. Без footer нижняя безопасная область относится к контенту; с footer она покрыта его фоном, а элементы находятся внутри безопасной области. По умолчанию верхнюю безопасную область обрабатывает заголовок стека; на экранах без заголовка её можно включить через `includeTopInset`. Встроенной прокрутки нет.
 
 Компоненты используются навигационным каркасом с экранами-заглушками; полная вёрстка экранов остаётся следующим этапом. PNG пяти экранов доступны в `docs/design/screens/`. Отдельные UI Kit и каталог `components/` с дизайн-спецификациями отсутствуют; доступ к Figma не предоставлен. Поэтому детали состояний и точное визуальное соответствие требуют проверки владельцем.
