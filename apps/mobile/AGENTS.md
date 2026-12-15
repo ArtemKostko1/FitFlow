@@ -2,7 +2,7 @@
 
 ## Structure and scope
 
-`apps/mobile` is an Expo and React Native application targeting Android, iOS, and web. It currently contains a minimal FitFlow placeholder; do not assume planned training features already exist. `index.ts` registers `App.tsx` as the root component, `app.json` holds Expo configuration, and `assets/` contains application images.
+`apps/mobile` is an Expo and React Native application targeting Android, iOS, and web. It contains the five Lab 3 screens with typed stack navigation and demonstration data; do not assume planned training business features already exist. `index.ts` registers `App.tsx` as the root component, `app.json` holds Expo configuration, and `assets/` contains application images.
 
 Use TypeScript and the shared Expo ESLint, Prettier, and React Native TypeScript configurations. Keep changes compatible with the intended Android, iOS, and web targets, accounting for platform differences where needed.
 
