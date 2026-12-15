@@ -1,0 +1,35 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { ExerciseScreen } from '../screens/ExerciseScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
+import { ProgramsScreen } from '../screens/ProgramsScreen';
+import { ProgressScreen } from '../screens/ProgressScreen';
+import { RegistrationScreen } from '../screens/RegistrationScreen';
+import { colors } from '../theme';
+import type { RootStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+export function RootNavigator() {
+  return (
+    <Stack.Navigator
+      initialRouteName="Registration"
+      screenOptions={{
+        contentStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
+        headerBackButtonDisplayMode: 'minimal',
+      }}
+    >
+      <Stack.Screen
+        name="Registration"
+        component={RegistrationScreen}
+        options={{ title: 'Регистрация' }}
+      />
+      <Stack.Screen name="Programs" component={ProgramsScreen} options={{ title: 'Программы' }} />
+      <Stack.Screen name="Exercise" component={ExerciseScreen} options={{ title: 'Упражнение' }} />
+      <Stack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Прогресс' }} />
+      <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Профиль' }} />
+    </Stack.Navigator>
+  );
+}

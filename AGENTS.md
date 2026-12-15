@@ -18,6 +18,10 @@ The roles are Orchestrator (requirements and planning), Implementer (approved im
 
 Only the project owner runs Git commands, including status, diff, add, commit, push, and pull. Agents may suggest commands but must not execute any Git command. Only the owner runs the mobile app, Metro, backend, and other servers. Agents must not start applications or servers.
 
+## Branches and Review
+
+Use short, functional English branch names in kebab-case; omit laboratory numbers and task IDs. Only the owner performs Git operations. Merge feature branches through Pull Requests. Comprehensive independent code review is planned for LR3-09.
+
 ## Commands and Validation
 
 Use Node.js ^22.13.0, ^24.3.0, or ^26.0.0 and npm 11 (the repository specifies npm 11.20.0). Node.js 26.12.1 is recommended in `.nvmrc`. Run commands from the repository root.
