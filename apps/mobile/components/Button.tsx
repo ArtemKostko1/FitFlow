@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, dimensions, spacing, typography } from '../theme';
 
@@ -10,6 +10,16 @@ export type ButtonProps = {
 };
 
 export function Button({ label, variant = 'primary', disabled = false, onPress }: ButtonProps) {
+  if (!onPress) {
+    return (
+      <View style={[styles.button, styles[variant], disabled && styles.disabled]}>
+        <Text style={[styles.label, styles[`${variant}Label`], disabled && styles.disabledLabel]}>
+          {label}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
