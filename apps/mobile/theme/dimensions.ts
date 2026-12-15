@@ -5,4 +5,5 @@ export const dimensions = {
   screenPadding: 24,
   cardPadding: 16,
   navigationHeight: 72,
+  navigationIconSize: 24,
 };
