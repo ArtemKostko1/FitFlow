@@ -7,4 +7,5 @@ export const colors = {
   error: '#DC2626',
   border: '#D1D5DB',
   progressTrack: '#DDE2E8',
+  avatarBackground: '#E2EFE7',
 };

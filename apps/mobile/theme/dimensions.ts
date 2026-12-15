@@ -8,4 +8,5 @@ export const dimensions = {
   navigationIconSize: 24,
   programClockIconSize: 16,
   progressHeight: 8,
+  avatarSize: 64,
 };

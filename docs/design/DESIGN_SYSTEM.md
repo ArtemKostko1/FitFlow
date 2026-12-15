@@ -61,3 +61,11 @@ Inter указан в макете, но файлы шрифта и его по�
 - `RepetitionCounter`: `repetitions: number`, `estimatedDurationMinutes: number`, `onIncrement?: () => void`, `onDecrement?: () => void`; без обработчика соответствующий элемент не интерактивен.
 
 Токены: `colors.progressTrack` — `#DDE2E8`, `dimensions.progressHeight` — 8 dp и `typography.timer` — 48 dp, вес 700, line-height 64 dp; цифры таймера табличные. Значения определены по доступному PNG и требуют визуальной проверки владельцем.
+
+## Компоненты прогресса и профиля LR3-08
+
+- `StatCard`: `label: string`, `value: string`, `variant?: 'default' | 'accent'`; акцентный вариант увеличивает значение, показатели передаются извне.
+- `WorkoutHistoryCard`: `title: string`, `durationMinutes: number`, `dateLabel: string`; отображает статичный статус завершённой тренировки.
+- `ProfileInfoCard`: `label: string`, `value: string`; используется для двух полей внутри общей карточки профиля.
+
+Для аватара используется локальная контурная иконка пользователя, `colors.avatarBackground` (`#E2EFE7`) и `dimensions.avatarSize` (64 dp), определённые по PNG-референсу. Заголовки стека и нижняя панель сохраняют существующие правила Safe Area.
