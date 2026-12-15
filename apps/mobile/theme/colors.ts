@@ -5,4 +5,5 @@ export const colors = {
   text: '#1F2937',
   textSecondary: '#64748B',
   error: '#DC2626',
+  border: '#D1D5DB',
 };
