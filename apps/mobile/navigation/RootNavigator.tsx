@@ -24,7 +24,7 @@ export function RootNavigator() {
       <Stack.Screen
         name="Registration"
         component={RegistrationScreen}
-        options={{ title: 'Регистрация' }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen name="Programs" component={ProgramsScreen} options={{ title: 'Программы' }} />
       <Stack.Screen name="Exercise" component={ExerciseScreen} options={{ title: 'Упражнение' }} />

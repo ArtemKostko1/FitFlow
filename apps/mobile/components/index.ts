@@ -1,7 +1,7 @@
 export { Button } from './Button';
 export type { ButtonProps } from './Button';
-export { InputPreview } from './InputPreview';
-export type { InputPreviewProps } from './InputPreview';
+export { Input } from './Input';
+export type { InputProps } from './Input';
 export { NavigationBar } from './NavigationBar';
 export type { NavigationBarProps, NavigationTab } from './NavigationBar';
 export { ProgramCard } from './ProgramCard';
