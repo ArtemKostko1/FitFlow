@@ -2,7 +2,7 @@
 
 FitFlow is a cross-platform fitness training application, developed as a university project and portfolio MVP.
 
-Currently implemented: a minimal Expo app with a FitFlow placeholder, shared development configuration, and workspace tooling. Training features and other application functionality are planned for later milestones.
+Currently implemented for Lab 3: five Expo screens, editable uncontrolled registration fields, a local demonstration catalog, static exercise and progress views, profile, and typed stack navigation. Business features remain planned for later milestones. The owner reports successful manual testing, including navigation; platforms and individual scenarios were not specified. LR3-11 awaits final owner acceptance; see the [requirements audit](docs/requirements/lab-03.md).
 
 ## Stack and structure
 
