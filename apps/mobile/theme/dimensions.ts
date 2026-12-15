@@ -1,0 +1,8 @@
+export const dimensions = {
+  buttonHeight: 48,
+  inputHeight: 48,
+  borderRadius: 8,
+  screenPadding: 24,
+  cardPadding: 16,
+  navigationHeight: 72,
+};
