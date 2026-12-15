@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { colors, dimensions, spacing, typography } from '../theme';
 import { Button } from './Button';
@@ -22,16 +22,26 @@ export function ProgramCard({
     <View style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
-        <Text
+        <Image
+          source={
+            isFavorite
+              ? require('../assets/programs/heart-filled.png')
+              : require('../assets/programs/heart.png')
+          }
           accessibilityLabel={isFavorite ? 'В избранном' : 'Не в избранном'}
           style={[styles.heart, isFavorite && styles.favorite]}
-        >
-          {isFavorite ? '♥' : '♡'}
+        />
+      </View>
+      <View style={styles.metadata}>
+        <Image
+          source={require('../assets/programs/clock.png')}
+          accessible={false}
+          style={styles.clock}
+        />
+        <Text style={styles.details}>
+          {durationMinutes} мин · {level}
         </Text>
       </View>
-      <Text style={styles.details}>
-        {durationMinutes} мин · {level}
-      </Text>
       <Button label="Начать" onPress={onStart} />
     </View>
   );
@@ -48,7 +58,17 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { ...typography.subtitle, color: colors.text, flex: 1, flexShrink: 1 },
-  heart: { ...typography.heading, color: colors.textSecondary },
-  favorite: { color: colors.primary },
-  details: { ...typography.caption, color: colors.textSecondary },
+  heart: {
+    width: dimensions.navigationIconSize,
+    height: dimensions.navigationIconSize,
+    tintColor: colors.textSecondary,
+  },
+  favorite: { tintColor: colors.primary },
+  metadata: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  clock: {
+    width: dimensions.programClockIconSize,
+    height: dimensions.programClockIconSize,
+    tintColor: colors.textSecondary,
+  },
+  details: { ...typography.caption, color: colors.textSecondary, flexShrink: 1 },
 });

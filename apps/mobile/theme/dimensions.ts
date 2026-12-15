@@ -6,4 +6,5 @@ export const dimensions = {
   cardPadding: 16,
   navigationHeight: 72,
   navigationIconSize: 24,
+  programClockIconSize: 16,
 };
