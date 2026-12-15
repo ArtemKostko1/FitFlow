@@ -6,4 +6,5 @@ export const colors = {
   textSecondary: '#64748B',
   error: '#DC2626',
   border: '#D1D5DB',
+  progressTrack: '#DDE2E8',
 };

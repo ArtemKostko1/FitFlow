@@ -7,4 +7,5 @@ export const dimensions = {
   navigationHeight: 72,
   navigationIconSize: 24,
   programClockIconSize: 16,
+  progressHeight: 8,
 };

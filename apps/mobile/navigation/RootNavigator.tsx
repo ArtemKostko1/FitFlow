@@ -24,10 +24,10 @@ export function RootNavigator() {
       <Stack.Screen
         name="Registration"
         component={RegistrationScreen}
-        options={{ headerShown: false }}
+        options={{ headerShown: false, title: 'Регистрация' }}
       />
       <Stack.Screen name="Programs" component={ProgramsScreen} options={{ title: 'Программы' }} />
-      <Stack.Screen name="Exercise" component={ExerciseScreen} options={{ title: 'Упражнение' }} />
+      <Stack.Screen name="Exercise" component={ExerciseScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Прогресс' }} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Профиль' }} />
     </Stack.Navigator>

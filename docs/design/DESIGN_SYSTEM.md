@@ -46,10 +46,18 @@ Inter указан в макете, но файлы шрифта и его по�
 
 Компоненты экспортируются из `apps/mobile/components`; текст использует системный шрифт, размеры и цвета — токены темы. Для тонких границ добавлен `colors.border` (`#D1D5DB`) по доступным PNG. Для неактивной кнопки используются фон `background`, граница `border` и вторичный цвет текста.
 
-- `Button`: `label: string`, `variant?: 'primary' | 'secondary' | 'danger'`, `disabled?: boolean`, `onPress?: () => void`. По умолчанию primary; disabled блокирует нажатие.
+- `Button`: `label: string`, `variant?: 'primary' | 'secondary' | 'danger'`, `disabled?: boolean`, `onPress?: () => void`. По умолчанию primary; disabled блокирует нажатие, а без onPress отображается неинтерактивное представление.
 - `Input`: `label: string` и стандартные `TextInputProps`, включая `value`, `onChangeText` и `style`; редактируемое поле с доступной подписью. На регистрации поля не управляются состоянием React.
 - `ProgramCard`: `title: string`, `durationMinutes: number`, `level: string`, `isFavorite: boolean`, `onStart?: () => void`. Сердце только отображает состояние; заполненная и контурная иконки и значок времени используют локальные PNG с tintColor, как и нижняя навигация.
 - `NavigationBar`: `activeTab: NavigationTab`, `onTabPress: (tab: NavigationTab) => void`; `NavigationTab` — `Programs | Progress | Profile`. Нажатие активного пункта не вызывает callback. Контурные иконки гантели, графика и пользователя отображаются через React Native Image из локальных прозрачных PNG (1x, 2x, 3x); они выполнены с толщиной линии 2 dp, размером 24 dp и отступом 4 dp до подписи. `tintColor` задаёт тот же активный или неактивный цвет, что и текст.
 - `ScreenContainer`: `children: ReactNode`, `footer?: ReactNode`, `includeTopInset?: boolean`; область контента имеет боковые отступы 24 и занимает свободное место, footer расположен отдельно по всей ширине с верхней границей и белым фоном. Без footer нижняя безопасная область относится к контенту; с footer она покрыта его фоном, а элементы находятся внутри безопасной области. По умолчанию верхнюю безопасную область обрабатывает заголовок стека; на экранах без заголовка её можно включить через `includeTopInset`. Встроенной прокрутки нет.
 
 Компоненты используются навигационным каркасом с экранами-заглушками; полная вёрстка экранов остаётся следующим этапом. PNG пяти экранов доступны в `docs/design/screens/`. Отдельные UI Kit и каталог `components/` с дизайн-спецификациями отсутствуют; доступ к Figma не предоставлен. Поэтому детали состояний и точное визуальное соответствие требуют проверки владельцем.
+
+## Компоненты упражнения LR3-07
+
+- `ProgressBar`: `current: number`, `total: number`; значение ограничивается диапазоном, при нулевом total заполнение отсутствует.
+- `TimerDisplay`: `seconds: number`; отображает время в формате MM:SS без обратного отсчёта.
+- `RepetitionCounter`: `repetitions: number`, `estimatedDurationMinutes: number`, `onIncrement?: () => void`, `onDecrement?: () => void`; без обработчика соответствующий элемент не интерактивен.
+
+Токены: `colors.progressTrack` — `#DDE2E8`, `dimensions.progressHeight` — 8 dp и `typography.timer` — 48 dp, вес 700, line-height 64 dp; цифры таймера табличные. Значения определены по доступному PNG и требуют визуальной проверки владельцем.
