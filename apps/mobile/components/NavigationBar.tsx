@@ -42,8 +42,6 @@ const styles = StyleSheet.create({
     minHeight: dimensions.navigationHeight,
     flexDirection: 'row',
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xs },
   label: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },

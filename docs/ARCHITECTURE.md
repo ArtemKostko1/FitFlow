@@ -8,6 +8,12 @@
 
 Корневые команды проверок: `npm run lint`, `npm run typecheck`, `npm run format:check`; `npm run dev` запускает среду разработки, `npm run build` — сборку. Запуск приложения и серверов выполняет владелец, как определено в [AGENTS.md](../AGENTS.md).
 
+## Навигация
+
+В `apps/mobile` реализован один типизированный React Navigation Native Stack с маршрутами Registration, Programs, Exercise, Progress и Profile без параметров. Начальный экран — Registration; экраны пока являются заглушками. `App` объединяет SafeAreaProvider, NavigationContainer и RootNavigator. Заголовки и возврат предоставляет Native Stack; ScreenContainer учитывает боковые и нижнюю безопасные области, верхнюю область обрабатывает заголовок.
+
+На Programs, Progress и Profile общий NavigationBar передаёт выбранный раздел экрану; переход на другой раздел добавляет экран в стек, сохраняя историю для возврата, а нажатие активного пункта не выполняет переход. Выход из Profile сбрасывает стек до Registration. Навигация не зависит от бизнес-состояния.
+
 ## Направление развития
 
 Начиная с ЛР № 6 планируется `apps/api` на Node.js и Express, с ЛР № 7 — SQLite. Это планы, а не существующие компоненты. Архитектура backend, схема базы данных, API-контракты и дополнительные workspace-пакеты пока не определены.
