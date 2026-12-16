@@ -19,6 +19,7 @@ export function RootNavigator() {
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
         headerBackButtonDisplayMode: 'minimal',
+        headerBackVisible: false,
       }}
     >
       <Stack.Screen

@@ -44,7 +44,10 @@ export function RegistrationScreen({ navigation }: Props) {
               autoCapitalize="none"
               autoCorrect={false}
             />
-            <Button label="Зарегистрироваться" onPress={() => navigation.navigate('Programs')} />
+            <Button
+              label="Зарегистрироваться"
+              onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Programs' }] })}
+            />
           </View>
           <View style={[styles.balance, { minHeight: headerHeight }]} />
         </ScrollView>

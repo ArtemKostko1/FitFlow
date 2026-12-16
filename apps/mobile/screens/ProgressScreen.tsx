@@ -11,7 +11,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Progress'>;
 export function ProgressScreen({ navigation }: Props) {
   return (
     <ScreenContainer
-      footer={<NavigationBar activeTab="Progress" onTabPress={(tab) => navigation.push(tab)} />}
+      footer={<NavigationBar activeTab="Progress" onTabPress={(tab) => navigation.replace(tab)} />}
     >
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.heading}>За эту неделю</Text>

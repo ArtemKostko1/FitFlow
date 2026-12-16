@@ -12,7 +12,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 export function ProfileScreen({ navigation }: Props) {
   return (
     <ScreenContainer
-      footer={<NavigationBar activeTab="Profile" onTabPress={(tab) => navigation.push(tab)} />}
+      footer={<NavigationBar activeTab="Profile" onTabPress={(tab) => navigation.replace(tab)} />}
     >
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.card, styles.identity]}>
