@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NavigationBar, ProgramCard, ScreenContainer } from '../components';
 import { programLevelLabels, programs } from '../data/programs';
@@ -16,6 +16,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
   const [mode, setMode] = useState<'all' | 'favorites'>('all');
   const visiblePrograms =
     mode === 'all' ? programs : programs.filter((program) => favoriteIds.includes(program.id));
+  const isEmptyFavorites = mode === 'favorites' && visiblePrograms.length === 0;
   return (
     <ScreenContainer
       footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
@@ -24,14 +25,21 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         data={visiblePrograms}
         extraData={favoriteIds}
         ListEmptyComponent={
-          <>
+          <View style={styles.emptyContainer}>
             {mode === 'favorites' && (
-              <Text style={styles.empty}>В избранном пока нет программ</Text>
+              <>
+                <Image
+                  source={require('../assets/programs/heart-remove.png')}
+                  accessible={false}
+                  style={styles.emptyIcon}
+                />
+                <Text style={styles.empty}>В избранном пока нет программ</Text>
+              </>
             )}
-          </>
+          </View>
         }
         keyExtractor={(program) => program.id}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, isEmptyFavorites && styles.emptyContent]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
           <View style={styles.listHeader}>
@@ -126,5 +134,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   separator: { height: spacing.sm },
+  emptyContent: { flexGrow: 1 },
+  emptyContainer: {
+    flexGrow: 1,
+    minHeight: dimensions.navigationHeight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.lg,
+  },
+  emptyIcon: {
+    width: dimensions.buttonHeight,
+    height: dimensions.buttonHeight,
+    tintColor: colors.textSecondary,
+  },
   empty: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
 });
