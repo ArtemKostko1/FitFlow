@@ -1,32 +1,54 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NavigationBar, ProgramCard, ScreenContainer } from '../components';
 import { programLevelLabels, programs } from '../data/programs';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, dimensions, spacing, typography } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Programs'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'Programs'> & {
+  favoriteIds: string[];
+  onToggleFavorite: (id: string) => void;
+};
 
-export function ProgramsScreen({ navigation }: Props) {
+export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Props) {
+  const [mode, setMode] = useState<'all' | 'favorites'>('all');
+  const visiblePrograms =
+    mode === 'all' ? programs : programs.filter((program) => favoriteIds.includes(program.id));
   return (
     <ScreenContainer
       footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
     >
       <FlatList
-        data={programs}
+        data={visiblePrograms}
+        extraData={favoriteIds}
+        ListEmptyComponent={
+          <>
+            {mode === 'favorites' && (
+              <Text style={styles.empty}>В избранном пока нет программ</Text>
+            )}
+          </>
+        }
         keyExtractor={(program) => program.id}
         contentContainerStyle={styles.content}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <View style={styles.segments}>
-              <View style={[styles.segment, styles.selectedSegment]}>
-                <Text style={styles.selectedSegmentText}>Все</Text>
-              </View>
-              <View style={styles.segment}>
-                <Text style={styles.segmentText}>Избранное</Text>
-              </View>
+              {(['all', 'favorites'] as const).map((item) => (
+                <Pressable
+                  key={item}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: mode === item }}
+                  onPress={() => setMode((prev) => (prev === item ? prev : item))}
+                  style={[styles.segment, mode === item && styles.selectedSegment]}
+                >
+                  <Text style={mode === item ? styles.selectedSegmentText : styles.segmentText}>
+                    {item === 'all' ? 'Все' : 'Избранное'}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
             <View style={styles.filters}>
               <View style={[styles.filter, styles.selectedFilter]}>
@@ -46,7 +68,8 @@ export function ProgramsScreen({ navigation }: Props) {
             title={program.title}
             durationMinutes={program.durationMinutes}
             level={programLevelLabels[program.level]}
-            isFavorite={program.isFavorite}
+            isFavorite={favoriteIds.includes(program.id)}
+            onToggleFavorite={() => onToggleFavorite(program.id)}
             onStart={() => navigation.navigate('Exercise')}
           />
         )}
@@ -103,4 +126,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   separator: { height: spacing.sm },
+  empty: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
 });

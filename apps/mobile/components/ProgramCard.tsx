@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, dimensions, spacing, typography } from '../theme';
 import { Button } from './Button';
@@ -9,6 +9,7 @@ export type ProgramCardProps = {
   level: string;
   isFavorite: boolean;
   onStart?: () => void;
+  onToggleFavorite: () => void;
 };
 
 export function ProgramCard({
@@ -17,20 +18,29 @@ export function ProgramCard({
   level,
   isFavorite,
   onStart,
+  onToggleFavorite,
 }: ProgramCardProps) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
-        <Image
-          source={
-            isFavorite
-              ? require('../assets/programs/heart-filled.png')
-              : require('../assets/programs/heart.png')
-          }
-          accessibilityLabel={isFavorite ? 'В избранном' : 'Не в избранном'}
-          style={[styles.heart, isFavorite && styles.favorite]}
-        />
+        <Pressable
+          onPress={onToggleFavorite}
+          accessibilityRole="button"
+          accessibilityLabel={`${isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}: ${title}`}
+          accessibilityState={{ selected: isFavorite }}
+          hitSlop={8}
+        >
+          <Image
+            source={
+              isFavorite
+                ? require('../assets/programs/heart-filled.png')
+                : require('../assets/programs/heart.png')
+            }
+            accessible={false}
+            style={[styles.heart, isFavorite && styles.favorite]}
+          />
+        </Pressable>
       </View>
       <View style={styles.metadata}>
         <Image
