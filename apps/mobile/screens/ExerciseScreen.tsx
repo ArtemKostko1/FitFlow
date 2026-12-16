@@ -1,4 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -9,14 +10,18 @@ import {
   TimerDisplay,
 } from '../components';
 import type { RootStackParamList } from '../navigation/types';
+import { MAX_REPETITIONS, normalizeRepetitions } from '../utils/repetitions';
 import { colors, dimensions, spacing, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Exercise'>;
 
 export function ExerciseScreen({ navigation }: Props) {
+  const [repetitions, setRepetitions] = useState(12);
+  const estimatedDurationSeconds = repetitions * 5;
+
   return (
     <ScreenContainer includeTopInset>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="always">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Назад"
@@ -34,7 +39,17 @@ export function ExerciseScreen({ navigation }: Props) {
         <View style={styles.exercise}>
           <ProgressBar current={2} total={6} />
           <TimerDisplay seconds={45} />
-          <RepetitionCounter repetitions={12} estimatedDurationMinutes={5} />
+          <RepetitionCounter
+            repetitions={repetitions}
+            estimatedDurationSeconds={estimatedDurationSeconds}
+            onCommit={(draft) => setRepetitions(() => normalizeRepetitions(draft))}
+            onAdjust={(delta, draft) =>
+              setRepetitions((prev) => {
+                const base = draft === null ? prev : normalizeRepetitions(draft);
+                return Math.max(1, Math.min(MAX_REPETITIONS, base + delta));
+              })
+            }
+          />
         </View>
         <View style={styles.action}>
           <Button label="Начать тренировку" />
