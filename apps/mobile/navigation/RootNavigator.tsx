@@ -10,7 +10,13 @@ import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function RootNavigator() {
+export function RootNavigator({
+  favoriteIds,
+  onToggleFavorite,
+}: {
+  favoriteIds: string[];
+  onToggleFavorite: (id: string) => void;
+}) {
   return (
     <Stack.Navigator
       initialRouteName="Registration"
@@ -27,7 +33,15 @@ export function RootNavigator() {
         component={RegistrationScreen}
         options={{ headerShown: false, title: 'Регистрация' }}
       />
-      <Stack.Screen name="Programs" component={ProgramsScreen} options={{ title: 'Программы' }} />
+      <Stack.Screen name="Programs" options={{ title: 'Программы' }}>
+        {(props) => (
+          <ProgramsScreen
+            {...props}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={onToggleFavorite}
+          />
+        )}
+      </Stack.Screen>
       <Stack.Screen name="Exercise" component={ExerciseScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Прогресс' }} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Профиль' }} />
