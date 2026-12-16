@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { NavigationBar, ProgramCard, ScreenContainer } from '../components';
 import { programLevelLabels, programs } from '../data/programs';
@@ -11,47 +11,53 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Programs'>;
 export function ProgramsScreen({ navigation }: Props) {
   return (
     <ScreenContainer
-      footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.push(tab)} />}
+      footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
     >
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.segments}>
-          <View style={[styles.segment, styles.selectedSegment]}>
-            <Text style={styles.selectedSegmentText}>Все</Text>
+      <FlatList
+        data={programs}
+        keyExtractor={(program) => program.id}
+        contentContainerStyle={styles.content}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <View style={styles.segments}>
+              <View style={[styles.segment, styles.selectedSegment]}>
+                <Text style={styles.selectedSegmentText}>Все</Text>
+              </View>
+              <View style={styles.segment}>
+                <Text style={styles.segmentText}>Избранное</Text>
+              </View>
+            </View>
+            <View style={styles.filters}>
+              <View style={[styles.filter, styles.selectedFilter]}>
+                <Text style={styles.selectedFilterText}>Все уровни</Text>
+              </View>
+              <View style={styles.filter}>
+                <Text style={styles.filterText}>{programLevelLabels.beginner}</Text>
+              </View>
+              <View style={styles.filter}>
+                <Text style={styles.filterText}>{programLevelLabels.intermediate}</Text>
+              </View>
+            </View>
           </View>
-          <View style={styles.segment}>
-            <Text style={styles.segmentText}>Избранное</Text>
-          </View>
-        </View>
-        <View style={styles.filters}>
-          <View style={[styles.filter, styles.selectedFilter]}>
-            <Text style={styles.selectedFilterText}>Все уровни</Text>
-          </View>
-          <View style={styles.filter}>
-            <Text style={styles.filterText}>{programLevelLabels.beginner}</Text>
-          </View>
-          <View style={styles.filter}>
-            <Text style={styles.filterText}>{programLevelLabels.intermediate}</Text>
-          </View>
-        </View>
-        <View style={styles.list}>
-          {programs.map((program) => (
-            <ProgramCard
-              key={program.id}
-              title={program.title}
-              durationMinutes={program.durationMinutes}
-              level={programLevelLabels[program.level]}
-              isFavorite={program.isFavorite}
-              onStart={() => navigation.navigate('Exercise')}
-            />
-          ))}
-        </View>
-      </ScrollView>
+        }
+        renderItem={({ item: program }) => (
+          <ProgramCard
+            title={program.title}
+            durationMinutes={program.durationMinutes}
+            level={programLevelLabels[program.level]}
+            isFavorite={program.isFavorite}
+            onStart={() => navigation.navigate('Exercise')}
+          />
+        )}
+      />
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingVertical: spacing.lg, gap: spacing.lg },
+  content: { paddingVertical: spacing.lg },
+  listHeader: { gap: spacing.lg, marginBottom: spacing.lg },
   segments: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
@@ -96,5 +102,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  list: { gap: spacing.sm },
+  separator: { height: spacing.sm },
 });
