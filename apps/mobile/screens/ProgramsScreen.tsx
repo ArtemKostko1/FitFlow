@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { NavigationBar, ProgramCard, ScreenContainer } from '../components';
 import { programLevelLabels, programs } from '../data/programs';
@@ -14,6 +14,24 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Programs'> & {
 
 export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Props) {
   const [mode, setMode] = useState<'all' | 'favorites'>('all');
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (refreshTimer.current !== null) clearTimeout(refreshTimer.current);
+    },
+    [],
+  );
+
+  const refresh = () => {
+    if (refreshTimer.current !== null) return;
+    setRefreshing(true);
+    refreshTimer.current = setTimeout(() => {
+      refreshTimer.current = null;
+      setRefreshing(false);
+    }, 800);
+  };
   const visiblePrograms =
     mode === 'all' ? programs : programs.filter((program) => favoriteIds.includes(program.id));
   const isEmptyFavorites = mode === 'favorites' && visiblePrograms.length === 0;
@@ -21,7 +39,46 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
     <ScreenContainer
       footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
     >
+      <View style={styles.listHeader}>
+        <View style={styles.segments}>
+          {(['all', 'favorites'] as const).map((item) => (
+            <Pressable
+              key={item}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: mode === item }}
+              onPress={() => setMode((prev) => (prev === item ? prev : item))}
+              style={[styles.segment, mode === item && styles.selectedSegment]}
+            >
+              <Text style={mode === item ? styles.selectedSegmentText : styles.segmentText}>
+                {item === 'all' ? 'Все' : 'Избранное'}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={styles.filters}>
+          <View style={[styles.filter, styles.selectedFilter]}>
+            <Text style={styles.selectedFilterText}>Все уровни</Text>
+          </View>
+          <View style={styles.filter}>
+            <Text style={styles.filterText}>{programLevelLabels.beginner}</Text>
+          </View>
+          <View style={styles.filter}>
+            <Text style={styles.filterText}>{programLevelLabels.intermediate}</Text>
+          </View>
+        </View>
+      </View>
       <FlatList
+        style={styles.list}
+        scrollIndicatorInsets={{ right: 0 }}
+        alwaysBounceVertical
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         data={visiblePrograms}
         extraData={favoriteIds}
         ListEmptyComponent={
@@ -41,36 +98,6 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         keyExtractor={(program) => program.id}
         contentContainerStyle={[styles.content, isEmptyFavorites && styles.emptyContent]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListHeaderComponent={
-          <View style={styles.listHeader}>
-            <View style={styles.segments}>
-              {(['all', 'favorites'] as const).map((item) => (
-                <Pressable
-                  key={item}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === item }}
-                  onPress={() => setMode((prev) => (prev === item ? prev : item))}
-                  style={[styles.segment, mode === item && styles.selectedSegment]}
-                >
-                  <Text style={mode === item ? styles.selectedSegmentText : styles.segmentText}>
-                    {item === 'all' ? 'Все' : 'Избранное'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <View style={styles.filters}>
-              <View style={[styles.filter, styles.selectedFilter]}>
-                <Text style={styles.selectedFilterText}>Все уровни</Text>
-              </View>
-              <View style={styles.filter}>
-                <Text style={styles.filterText}>{programLevelLabels.beginner}</Text>
-              </View>
-              <View style={styles.filter}>
-                <Text style={styles.filterText}>{programLevelLabels.intermediate}</Text>
-              </View>
-            </View>
-          </View>
-        }
         renderItem={({ item: program }) => (
           <ProgramCard
             title={program.title}
@@ -87,8 +114,9 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
 }
 
 const styles = StyleSheet.create({
-  content: { paddingVertical: spacing.lg },
-  listHeader: { gap: spacing.lg, marginBottom: spacing.lg },
+  content: { paddingHorizontal: dimensions.screenPadding, paddingBottom: spacing.lg },
+  list: { marginHorizontal: -dimensions.screenPadding },
+  listHeader: { gap: spacing.lg, paddingVertical: spacing.lg },
   segments: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
