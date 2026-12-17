@@ -1,7 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { Button, NavigationBar, ProfileInfoCard, ScreenContainer } from '../components';
+import {
+  AdaptiveContent,
+  Button,
+  NavigationBar,
+  ProfileInfoCard,
+  ScreenContainer,
+} from '../components';
 import { userProfile } from '../data/profile';
 import { programLevelLabels } from '../data/programs';
 import type { RootStackParamList } from '../navigation/types';
@@ -14,7 +20,7 @@ export function ProfileScreen({ navigation }: Props) {
     <ScreenContainer
       footer={<NavigationBar activeTab="Profile" onTabPress={(tab) => navigation.replace(tab)} />}
     >
-      <ScrollView contentContainerStyle={styles.content}>
+      <AdaptiveContent contentContainerStyle={styles.content}>
         <View style={[styles.card, styles.identity]}>
           <View style={styles.avatar}>
             <Image
@@ -43,7 +49,7 @@ export function ProfileScreen({ navigation }: Props) {
             onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Registration' }] })}
           />
         </View>
-      </ScrollView>
+      </AdaptiveContent>
     </ScreenContainer>
   );
 }

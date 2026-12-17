@@ -33,7 +33,7 @@ export function RootNavigator({
         component={RegistrationScreen}
         options={{ headerShown: false, title: 'Регистрация' }}
       />
-      <Stack.Screen name="Programs" options={{ title: 'Программы' }}>
+      <Stack.Screen name="Programs" options={{ title: 'Программы', animation: 'none' }}>
         {(props) => (
           <ProgramsScreen
             {...props}
@@ -43,8 +43,16 @@ export function RootNavigator({
         )}
       </Stack.Screen>
       <Stack.Screen name="Exercise" component={ExerciseScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Прогресс' }} />
-      <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Профиль' }} />
+      <Stack.Screen
+        name="Progress"
+        component={ProgressScreen}
+        options={{ title: 'Прогресс', animation: 'none' }}
+      />
+      <Stack.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ title: 'Профиль', animation: 'none' }}
+      />
     </Stack.Navigator>
   );
 }

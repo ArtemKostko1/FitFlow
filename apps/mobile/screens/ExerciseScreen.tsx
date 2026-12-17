@@ -1,8 +1,9 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
+  AdaptiveContent,
   Button,
   ProgressBar,
   RepetitionCounter,
@@ -21,7 +22,7 @@ export function ExerciseScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer includeTopInset>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="always">
+      <AdaptiveContent contentContainerStyle={styles.content} keyboardAware>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Назад"
@@ -54,7 +55,7 @@ export function ExerciseScreen({ navigation }: Props) {
         <View style={styles.action}>
           <Button label="Начать тренировку" />
         </View>
-      </ScrollView>
+      </AdaptiveContent>
     </ScreenContainer>
   );
 }

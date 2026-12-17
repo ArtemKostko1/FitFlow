@@ -2,7 +2,6 @@ import { NavigationContainer } from '@react-navigation/native';
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-
 import { programs } from './data/programs';
 import { RootNavigator } from './navigation/RootNavigator';
 

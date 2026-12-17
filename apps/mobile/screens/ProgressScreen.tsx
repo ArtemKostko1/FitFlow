@@ -1,7 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { NavigationBar, ScreenContainer, StatCard, WorkoutHistoryCard } from '../components';
+import {
+  AdaptiveContent,
+  NavigationBar,
+  ScreenContainer,
+  StatCard,
+  WorkoutHistoryCard,
+} from '../components';
 import { workoutHistory, workoutStatistics } from '../data/progress';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, dimensions, spacing, typography } from '../theme';
@@ -13,7 +19,7 @@ export function ProgressScreen({ navigation }: Props) {
     <ScreenContainer
       footer={<NavigationBar activeTab="Progress" onTabPress={(tab) => navigation.replace(tab)} />}
     >
-      <ScrollView contentContainerStyle={styles.content}>
+      <AdaptiveContent contentContainerStyle={styles.content}>
         <Text style={styles.heading}>За эту неделю</Text>
         <StatCard
           label="Калории за неделю"
@@ -39,7 +45,7 @@ export function ProgressScreen({ navigation }: Props) {
             />
           ))}
         </View>
-      </ScrollView>
+      </AdaptiveContent>
     </ScreenContainer>
   );
 }
