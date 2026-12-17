@@ -1,35 +1,37 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import type { TextInputProps } from 'react-native';
 
 import { colors, dimensions, spacing, typography } from '../theme';
+import { FormField } from './FormField';
 
 export interface InputProps extends TextInputProps {
   label: string;
+  error?: string;
 }
 
 export function Input({
   label,
+  error,
   style,
   accessibilityLabel,
+  accessibilityHint,
   placeholderTextColor,
   ...props
 }: InputProps) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+    <FormField label={label} error={error}>
       <TextInput
         {...props}
         accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={[accessibilityHint, error].filter(Boolean).join(' ') || undefined}
         placeholderTextColor={placeholderTextColor ?? colors.textSecondary}
         style={[styles.input, style]}
       />
-    </View>
+    </FormField>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.sm },
-  label: { ...typography.body, color: colors.text },
   input: {
     ...typography.body,
     minHeight: dimensions.inputHeight,
