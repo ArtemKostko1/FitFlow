@@ -2,6 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { UserProvider } from './context/UserContext';
 import { programs } from './data/programs';
 import { RootNavigator } from './navigation/RootNavigator';
 
@@ -17,10 +18,12 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <RootNavigator favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} />
-        <StatusBar style="auto" />
-      </NavigationContainer>
+      <UserProvider>
+        <NavigationContainer>
+          <RootNavigator favoriteIds={favoriteIds} onToggleFavorite={toggleFavorite} />
+          <StatusBar style="auto" />
+        </NavigationContainer>
+      </UserProvider>
     </SafeAreaProvider>
   );
 }

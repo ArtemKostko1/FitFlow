@@ -6,7 +6,7 @@ type Errors<T> = Partial<Record<keyof T, string>>;
 export function useForm<T extends Record<string, string>>(
   initialValues: T,
   validators: Validators<T>,
-  onSuccess: () => void,
+  onSuccess: (values: T) => Errors<T> | undefined,
 ) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors<T>>({});
@@ -27,7 +27,7 @@ export function useForm<T extends Record<string, string>>(
     }
     setSubmitted(true);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) onSuccess();
+    if (Object.keys(nextErrors).length === 0) setErrors(onSuccess(values) ?? {});
   }
 
   return { values, errors, handleChange, handleSubmit };

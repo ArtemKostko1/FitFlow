@@ -1,12 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AdaptiveContent, Button, Input, ScreenContainer } from '../components';
+import { useUser } from '../context/UserContext';
 import { useForm } from '../hooks/useForm';
 import { colors, spacing, typography } from '../theme';
 
 type Props = {
   mode: 'registration' | 'login';
-  onSuccess: () => void;
   onSwitch: () => void;
 };
 
@@ -17,7 +17,8 @@ const validateEmail = (value: string) => {
   return undefined;
 };
 
-export function AuthForm({ mode, onSuccess, onSwitch }: Props) {
+export function AuthForm({ mode, onSwitch }: Props) {
+  const { register, login } = useUser();
   const isRegistration = mode === 'registration';
   const { values, errors, handleChange, handleSubmit } = useForm(
     { name: '', email: '', password: '' },
@@ -35,7 +36,15 @@ export function AuthForm({ mode, onSuccess, onSwitch }: Props) {
         return undefined;
       },
     },
-    onSuccess,
+    (formValues) => {
+      const result = isRegistration
+        ? register(formValues.name, formValues.email, formValues.password)
+        : login(formValues.email, formValues.password);
+      if (result === 'duplicate') return { email: 'Пользователь с таким email уже существует' };
+      if (result === 'unknown') return { email: 'Пользователь с таким email не существует' };
+      if (result === 'password') return { password: 'Неверный пароль' };
+      return undefined;
+    },
   );
 
   return (

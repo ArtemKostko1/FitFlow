@@ -8,6 +8,7 @@ import {
   ProfileInfoCard,
   ScreenContainer,
 } from '../components';
+import { useUser } from '../context/UserContext';
 import { userProfile } from '../data/profile';
 import { programLevelLabels } from '../data/programs';
 import type { RootStackParamList } from '../navigation/types';
@@ -16,6 +17,9 @@ import { colors, dimensions, spacing, typography } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 export function ProfileScreen({ navigation }: Props) {
+  const { user, logout } = useUser();
+  if (!user) return null;
+
   return (
     <ScreenContainer
       footer={<NavigationBar activeTab="Profile" onTabPress={(tab) => navigation.replace(tab)} />}
@@ -30,8 +34,8 @@ export function ProfileScreen({ navigation }: Props) {
             />
           </View>
           <View style={styles.identityText}>
-            <Text style={styles.name}>{userProfile.name}</Text>
-            <Text style={styles.email}>{userProfile.email}</Text>
+            <Text style={styles.name}>{user.name}</Text>
+            <Text style={styles.email}>{user.email}</Text>
           </View>
         </View>
         <Text style={styles.heading}>Мои тренировки</Text>
@@ -43,11 +47,7 @@ export function ProfileScreen({ navigation }: Props) {
           <ProfileInfoCard label="Цель тренировок" value={userProfile.goal} />
         </View>
         <View style={styles.action}>
-          <Button
-            label="Выйти из аккаунта"
-            variant="danger"
-            onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Registration' }] })}
-          />
+          <Button label="Выйти из аккаунта" variant="danger" onPress={logout} />
         </View>
       </AdaptiveContent>
     </ScreenContainer>
