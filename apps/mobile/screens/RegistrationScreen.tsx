@@ -6,11 +6,5 @@ import { AuthForm } from './AuthForm';
 type Props = NativeStackScreenProps<RootStackParamList, 'Registration'>;
 
 export function RegistrationScreen({ navigation }: Props) {
-  return (
-    <AuthForm
-      mode="registration"
-      onSuccess={() => navigation.reset({ index: 0, routes: [{ name: 'Programs' }] })}
-      onSwitch={() => navigation.replace('Login')}
-    />
-  );
+  return <AuthForm mode="registration" onSwitch={() => navigation.replace('Login')} />;
 }
