@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ExerciseScreen } from '../screens/ExerciseScreen';
+import { LoginScreen } from '../screens/LoginScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { ProgramsScreen } from '../screens/ProgramsScreen';
 import { ProgressScreen } from '../screens/ProgressScreen';
@@ -32,6 +33,11 @@ export function RootNavigator({
         name="Registration"
         component={RegistrationScreen}
         options={{ headerShown: false, title: 'Регистрация' }}
+      />
+      <Stack.Screen
+        name="Login"
+        component={LoginScreen}
+        options={{ headerShown: false, title: 'Вход' }}
       />
       <Stack.Screen name="Programs" options={{ title: 'Программы', animation: 'none' }}>
         {(props) => (
