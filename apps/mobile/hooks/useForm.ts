@@ -10,10 +10,12 @@ export function useForm<T extends Record<string, string>>(
 ) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors<T>>({});
+  const [submissionErrors, setSubmissionErrors] = useState<Errors<T>>({});
   const [submitted, setSubmitted] = useState(false);
 
   function handleChange<K extends keyof T>(field: K, value: T[K]) {
     setValues((current) => ({ ...current, [field]: value }));
+    setSubmissionErrors({});
     if (submitted) {
       setErrors((current) => ({ ...current, [field]: validators[field](value) }));
     }
@@ -27,8 +29,8 @@ export function useForm<T extends Record<string, string>>(
     }
     setSubmitted(true);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) setErrors(onSuccess(values) ?? {});
+    setSubmissionErrors(Object.keys(nextErrors).length === 0 ? (onSuccess(values) ?? {}) : {});
   }
 
-  return { values, errors, handleChange, handleSubmit };
+  return { values, errors: { ...errors, ...submissionErrors }, handleChange, handleSubmit };
 }
