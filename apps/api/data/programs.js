@@ -1,0 +1,51 @@
+// Коэффициенты — условная учебная оценка, а не индивидуальный расчёт.
+export const programs = [
+  {
+    id: 1,
+    title: 'Всё тело',
+    durationMinutes: 25,
+    level: 'beginner',
+    description: 'Тренировка всего тела.',
+    caloriesPerMinute: 5,
+  },
+  {
+    id: 2,
+    title: 'Сильный корпус',
+    durationMinutes: 20,
+    level: 'intermediate',
+    description: 'Тренировка мышц корпуса.',
+    caloriesPerMinute: 6,
+  },
+  {
+    id: 3,
+    title: 'Утренняя разминка',
+    durationMinutes: 10,
+    level: 'beginner',
+    description: 'Лёгкая утренняя разминка.',
+    caloriesPerMinute: 3,
+  },
+  {
+    id: 4,
+    title: 'Кардиотренировка',
+    durationMinutes: 30,
+    level: 'intermediate',
+    description: 'Тренировка выносливости.',
+    caloriesPerMinute: 8,
+  },
+  {
+    id: 5,
+    title: 'Растяжка',
+    durationMinutes: 15,
+    level: 'beginner',
+    description: 'Упражнения на гибкость.',
+    caloriesPerMinute: 3,
+  },
+  {
+    id: 6,
+    title: 'Силовая тренировка',
+    durationMinutes: 40,
+    level: 'intermediate',
+    description: 'Тренировка силы.',
+    caloriesPerMinute: 7,
+  },
+];

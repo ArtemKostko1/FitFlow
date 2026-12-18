@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:3000
+
+### Все шесть программ — 200
+GET {{baseUrl}}/api/programs
+
+### Начальный уровень — 200, три программы
+GET {{baseUrl}}/api/programs?level=beginner
+
+### Средний уровень — 200, три программы
+GET {{baseUrl}}/api/programs?level=intermediate
+
+### Неизвестный уровень — 400
+GET {{baseUrl}}/api/programs?level=advanced
+
+### Существующая программа — 200
+GET {{baseUrl}}/api/programs/1
+
+### Отсутствующая программа — 404
+GET {{baseUrl}}/api/programs/999
+
+### Первый пользователь — 201, (90 / 60) минут × 5 ккал/мин = 8 ккал после округления
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 1, "durationSeconds": 90, "userKey": "student@example.com" }
+
+### Второй пользователь — 201, (60 / 60) минут × 8 ккал/мин = 8 ккал
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 4, "durationSeconds": 60, "userKey": "other@example.com" }
+
+### История — 200, две записи, новые первыми
+GET {{baseUrl}}/api/workouts
+
+### Только первый пользователь — 200, одна запись
+GET {{baseUrl}}/api/workouts?userKey=student%40example.com
+
+### Только второй пользователь — 200, одна запись
+GET {{baseUrl}}/api/workouts?userKey=other%40example.com
+
+### Пустая история пользователя — 200, []
+GET {{baseUrl}}/api/workouts?userKey=nobody%40example.com
+
+### Неизвестная программа — 400
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 999, "durationSeconds": 60, "userKey": "student@example.com" }
+
+### Длительность не положительная — 400
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 1, "durationSeconds": 0, "userKey": "student@example.com" }
+
+### Длительность строкой — 400
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 1, "durationSeconds": "60", "userKey": "student@example.com" }
+
+### Пустой пользователь — 400
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 1, "durationSeconds": 60, "userKey": "  " }
+
+### Вычисляемое поле клиента — 400
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 1, "durationSeconds": 60, "userKey": "student@example.com", "calories": 999 }
+
+### Неверный JSON — 400
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{ "programId": 1,
+
+### После ошибок всё ещё две записи — 200
+GET {{baseUrl}}/api/workouts
+
+### Пустой фильтр пользователя — 400
+GET {{baseUrl}}/api/workouts?userKey=
+
+### Неизвестный маршрут — 404 JSON
+GET {{baseUrl}}/api/unknown
