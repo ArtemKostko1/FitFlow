@@ -1,10 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Image,
   Pressable,
+  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -23,6 +24,21 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Programs'> & {
 };
 
 export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Props) {
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
+  const returnFocusRef = useRef<ComponentRef<typeof View> | null>(null);
+  const fallbackFocusRef = useRef<ComponentRef<typeof View>>(null);
+
+  useEffect(() => {
+    return navigation.addListener('focus', () => {
+      if (Platform.OS !== 'web' || !returnFocusRef.current) return;
+
+      const button = returnFocusRef.current as unknown as HTMLElement;
+      const fallback = fallbackFocusRef.current as unknown as HTMLElement | null;
+      returnFocusRef.current = null;
+      (button.isConnected ? button : fallback)?.focus();
+    });
+  }, [navigation]);
+
   const [mode, setMode] = useState<'all' | 'favorites'>('all');
   const [level, setLevel] = useState<ProgramLevel | 'all'>('all');
   const path = level === 'all' ? '/api/programs' : `/api/programs?level=${level}`;
@@ -34,6 +50,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
   const isEmpty = !loading && !error && visiblePrograms.length === 0;
   return (
     <ScreenContainer
+      containerRef={containerRef}
       footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
       padded={false}
     >
@@ -42,6 +59,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
           {(['all', 'favorites'] as const).map((item) => (
             <Pressable
               key={item}
+              ref={item === 'all' ? fallbackFocusRef : undefined}
               accessibilityRole="tab"
               accessibilityState={{ selected: mode === item }}
               onPress={() => setMode((prev) => (prev === item ? prev : item))}
@@ -117,7 +135,15 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
               level={programLevelLabels[program.level]}
               isFavorite={favoriteIds.includes(program.id)}
               onToggleFavorite={() => onToggleFavorite(program.id)}
-              onStart={() => navigation.navigate('Exercise', { programId: program.id })}
+              onStart={(button) => {
+                if (Platform.OS === 'web') {
+                  returnFocusRef.current = button;
+                  const container = containerRef.current as unknown as HTMLElement | null;
+                  const active = document.activeElement;
+                  if (active instanceof HTMLElement && container?.contains(active)) active.blur();
+                }
+                navigation.navigate('Exercise', { programId: program.id });
+              }}
             />
           </View>
         )}
@@ -150,6 +176,7 @@ const styles = StyleSheet.create({
   },
   segments: {
     flexDirection: 'row',
+    gap: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: dimensions.borderRadius,
     padding: spacing.xs,
