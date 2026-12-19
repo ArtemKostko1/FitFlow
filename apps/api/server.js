@@ -14,6 +14,11 @@ app.use((req, res, next) => {
 app.use(cors());
 app.use(express.json());
 
+app.use('/api/programs', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 app.get('/api/programs', (req, res) => {
   const { level } = req.query;
   if (level !== undefined && level !== 'beginner' && level !== 'intermediate') {

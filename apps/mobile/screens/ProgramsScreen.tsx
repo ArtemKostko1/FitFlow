@@ -1,40 +1,37 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useRef, useState } from 'react';
-import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
-import { NavigationBar, ProgramCard, ScreenContainer } from '../components';
-import { programLevelLabels, programs } from '../data/programs';
+import { Button, NavigationBar, ProgramCard, ScreenContainer } from '../components';
+import { useFetch } from '../hooks/useFetch';
+import { programLevelLabels, type Program, type ProgramLevel } from '../types/program';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, dimensions, spacing, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Programs'> & {
-  favoriteIds: string[];
-  onToggleFavorite: (id: string) => void;
+  favoriteIds: number[];
+  onToggleFavorite: (id: number) => void;
 };
 
 export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Props) {
   const [mode, setMode] = useState<'all' | 'favorites'>('all');
-  const [refreshing, setRefreshing] = useState(false);
-  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (refreshTimer.current !== null) clearTimeout(refreshTimer.current);
-    },
-    [],
-  );
-
-  const refresh = () => {
-    if (refreshTimer.current !== null) return;
-    setRefreshing(true);
-    refreshTimer.current = setTimeout(() => {
-      refreshTimer.current = null;
-      setRefreshing(false);
-    }, 800);
-  };
+  const [level, setLevel] = useState<ProgramLevel | 'all'>('all');
+  const path = level === 'all' ? '/api/programs' : `/api/programs?level=${level}`;
+  const { data, loading, error, retry } = useFetch<Program[]>(path);
   const visiblePrograms =
-    mode === 'all' ? programs : programs.filter((program) => favoriteIds.includes(program.id));
-  const isEmptyFavorites = mode === 'favorites' && visiblePrograms.length === 0;
+    mode === 'all'
+      ? (data ?? [])
+      : (data ?? []).filter((program) => favoriteIds.includes(program.id));
+  const isEmpty = !loading && !error && visiblePrograms.length === 0;
   return (
     <ScreenContainer
       footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
@@ -56,15 +53,19 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
           ))}
         </View>
         <View style={styles.filters}>
-          <View style={[styles.filter, styles.selectedFilter]}>
-            <Text style={styles.selectedFilterText}>Все уровни</Text>
-          </View>
-          <View style={styles.filter}>
-            <Text style={styles.filterText}>{programLevelLabels.beginner}</Text>
-          </View>
-          <View style={styles.filter}>
-            <Text style={styles.filterText}>{programLevelLabels.intermediate}</Text>
-          </View>
+          {(['all', 'beginner', 'intermediate'] as const).map((item) => (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: level === item }}
+              onPress={() => setLevel(item)}
+              style={[styles.filter, level === item && styles.selectedFilter]}
+            >
+              <Text style={level === item ? styles.selectedFilterText : styles.filterText}>
+                {item === 'all' ? 'Все уровни' : programLevelLabels[item]}
+              </Text>
+            </Pressable>
+          ))}
         </View>
       </View>
       <FlatList
@@ -73,8 +74,8 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         alwaysBounceVertical
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
-            onRefresh={refresh}
+            refreshing={false}
+            onRefresh={retry}
             tintColor={colors.primary}
             colors={[colors.primary]}
           />
@@ -83,20 +84,30 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         extraData={favoriteIds}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            {mode === 'favorites' && (
+            {loading ? null : error ? (
+              <>
+                <Text style={styles.empty}>{error}</Text>
+                <Button label="Повторить" onPress={retry} />
+              </>
+            ) : mode === 'favorites' ? (
               <>
                 <Image
                   source={require('../assets/programs/heart-remove.png')}
                   accessible={false}
                   style={styles.emptyIcon}
                 />
-                <Text style={styles.empty}>В избранном пока нет программ</Text>
+                <Text style={styles.empty}>Нет избранных программ для выбранного уровня</Text>
               </>
+            ) : (
+              <Text style={styles.empty}>Программы не найдены</Text>
             )}
           </View>
         }
-        keyExtractor={(program) => program.id}
-        contentContainerStyle={[styles.content, isEmptyFavorites && styles.emptyContent]}
+        keyExtractor={(program) => String(program.id)}
+        contentContainerStyle={[
+          styles.content,
+          (isEmpty || loading || !!error) && styles.emptyContent,
+        ]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item: program }) => (
           <ProgramCard
@@ -105,15 +116,29 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
             level={programLevelLabels[program.level]}
             isFavorite={favoriteIds.includes(program.id)}
             onToggleFavorite={() => onToggleFavorite(program.id)}
-            onStart={() => navigation.navigate('Exercise')}
+            onStart={() => navigation.navigate('Exercise', { programId: program.id })}
           />
         )}
       />
+      {loading && (
+        <View pointerEvents="none" style={styles.loadingOverlay}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      )}
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   content: { paddingHorizontal: dimensions.screenPadding, paddingBottom: spacing.lg },
   list: { marginHorizontal: -dimensions.screenPadding },
   listHeader: { gap: spacing.lg, paddingVertical: spacing.lg },

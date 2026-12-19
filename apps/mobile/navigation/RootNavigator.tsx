@@ -16,8 +16,8 @@ export function RootNavigator({
   favoriteIds,
   onToggleFavorite,
 }: {
-  favoriteIds: string[];
-  onToggleFavorite: (id: string) => void;
+  favoriteIds: number[];
+  onToggleFavorite: (id: number) => void;
 }) {
   const { user } = useUser();
 

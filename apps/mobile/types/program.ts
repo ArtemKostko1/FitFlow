@@ -1,9 +1,15 @@
 export type ProgramLevel = 'beginner' | 'intermediate';
 
 export type Program = {
-  id: string;
+  id: number;
   title: string;
   durationMinutes: number;
   level: ProgramLevel;
-  isFavorite: boolean;
+  description: string;
+  caloriesPerMinute: number;
+};
+
+export const programLevelLabels: Record<ProgramLevel, string> = {
+  beginner: 'Начальный',
+  intermediate: 'Средний',
 };

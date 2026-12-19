@@ -10,7 +10,7 @@ import {
 } from '../components';
 import { useUser } from '../context/UserContext';
 import { userProfile } from '../data/profile';
-import { programLevelLabels } from '../data/programs';
+import { programLevelLabels } from '../types/program';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, dimensions, spacing, typography } from '../theme';
 

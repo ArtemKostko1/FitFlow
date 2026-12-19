@@ -2,7 +2,7 @@
 
 FitFlow is a cross-platform fitness training application, developed as a university project and portfolio MVP.
 
-Currently implemented for Lab 3: five Expo screens, editable uncontrolled registration fields, a local demonstration catalog, static exercise and progress views, profile, and typed stack navigation. Business features remain planned for later milestones. The owner reports successful manual testing, including navigation; platforms and individual scenarios were not specified. LR3-11 awaits final owner acceptance; see the [requirements audit](docs/requirements/lab-03.md).
+The mobile catalog and exercise details use the Lab 6 API. Exercise controls and progress remain demonstrations until LR6-04; LR6-02 and LR6-03 await owner testing and acceptance. See the [Lab 6 requirements](docs/requirements/lab-06.md).
 
 ## Stack and structure
 
@@ -24,6 +24,23 @@ npm run dev:web
 ```
 
 The Expo development server provides instructions for opening Android and iOS.
+
+## Local API and iPhone
+
+The API address is stored in `.env`, which is ignored by Git. On Windows, run the following from the repository root to update it from the active Ethernet adapter and start the processes:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./update-api-ip.ps1
+npm run dev --workspace @fitflow/api
+# In a second terminal:
+npm run dev --workspace @fitflow/mobile
+```
+
+Run the script again if the computer's IP changes, then restart Expo and reload the app. If multiple Ethernet adapters have gateways, select the adapter explicitly with `-InterfaceAlias "Ethernet"`. The script preserves other `.env` entries. A variable already set in the PowerShell session takes precedence over `.env`; remove an old value with `Remove-Item Env:EXPO_PUBLIC_API_URL`. The template is `.env.example`. The mobile npm scripts load the root `.env`; a direct `npx expo start` from `apps/mobile` does not load it.
+
+The phone's Wi-Fi and the computer's Ethernet must be able to reach each other even when connected through different network equipment. Allow inbound TCP port 3000 on the appropriate Windows firewall profile.
+
+Open the Expo project on the iPhone using the LAN QR code. Without an explicit API URL, native development builds try the IPv4 address of the Metro bundle on port 3000. Use the explicit LAN URL if Metro is reached through a tunnel or runs on another computer. First open the same LAN URL with /api/programs appended in Safari on the iPhone. If Safari cannot load the JSON, verify that the phone can reach the PC and that TCP port 3000 is allowed on the active firewall profile. If Safari works, check the API URL in the terminal where Expo was started and allow local network access for Expo Go or the development build in iOS settings. `localhost` on the phone refers to the phone itself, so the default `http://localhost:3000` is intended for a browser on the server computer. Restart Expo after changing the variable and reload the app so the value is embedded in the bundle. This public URL is not a secret. If the device cannot connect, check local network permissions, firewall and iOS HTTP restrictions for the chosen Expo/client build; do not expose the server to the internet. The API listens on port 3000 and stores workouts only in server memory.
 
 ## Quality and build
 
