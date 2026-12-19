@@ -8,12 +8,14 @@ export type ScreenContainerProps = {
   children: ReactNode;
   footer?: ReactNode;
   includeTopInset?: boolean;
+  padded?: boolean;
 };
 
 export function ScreenContainer({
   children,
   footer,
   includeTopInset = false,
+  padded = true,
 }: ScreenContainerProps) {
   const hasFooter = footer != null;
 
@@ -26,7 +28,7 @@ export function ScreenContainer({
           right: 'additive',
           bottom: hasFooter ? 'off' : 'additive',
         }}
-        style={styles.content}
+        style={[styles.content, padded && styles.padded]}
       >
         {children}
       </SafeAreaView>
@@ -41,6 +43,7 @@ export function ScreenContainer({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { flex: 1, paddingHorizontal: dimensions.screenPadding },
+  content: { flex: 1 },
+  padded: { paddingHorizontal: dimensions.screenPadding },
   footer: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
 });

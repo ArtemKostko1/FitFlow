@@ -35,6 +35,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
   return (
     <ScreenContainer
       footer={<NavigationBar activeTab="Programs" onTabPress={(tab) => navigation.replace(tab)} />}
+      padded={false}
     >
       <View style={styles.listHeader}>
         <View style={styles.segments}>
@@ -69,7 +70,6 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         </View>
       </View>
       <FlatList
-        style={styles.list}
         scrollIndicatorInsets={{ right: 0 }}
         alwaysBounceVertical
         refreshControl={
@@ -110,14 +110,16 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         ]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item: program }) => (
-          <ProgramCard
-            title={program.title}
-            durationMinutes={program.durationMinutes}
-            level={programLevelLabels[program.level]}
-            isFavorite={favoriteIds.includes(program.id)}
-            onToggleFavorite={() => onToggleFavorite(program.id)}
-            onStart={() => navigation.navigate('Exercise', { programId: program.id })}
-          />
+          <View style={styles.cardContainer}>
+            <ProgramCard
+              title={program.title}
+              durationMinutes={program.durationMinutes}
+              level={programLevelLabels[program.level]}
+              isFavorite={favoriteIds.includes(program.id)}
+              onToggleFavorite={() => onToggleFavorite(program.id)}
+              onStart={() => navigation.navigate('Exercise', { programId: program.id })}
+            />
+          </View>
         )}
       />
       {loading && (
@@ -139,9 +141,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  content: { paddingHorizontal: dimensions.screenPadding, paddingBottom: spacing.lg },
-  list: { marginHorizontal: -dimensions.screenPadding },
-  listHeader: { gap: spacing.lg, paddingVertical: spacing.lg },
+  content: { paddingBottom: spacing.lg },
+  cardContainer: { paddingHorizontal: dimensions.screenPadding },
+  listHeader: {
+    gap: spacing.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: dimensions.screenPadding,
+  },
   segments: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
@@ -194,6 +200,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.md,
+    paddingHorizontal: dimensions.screenPadding,
     paddingVertical: spacing.lg,
   },
   emptyIcon: {
