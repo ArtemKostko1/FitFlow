@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, dimensions, spacing, typography } from '../theme';
@@ -7,9 +8,16 @@ export type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
   onPress?: () => void;
+  buttonRef?: Ref<ComponentRef<typeof View>>;
 };
 
-export function Button({ label, variant = 'primary', disabled = false, onPress }: ButtonProps) {
+export function Button({
+  label,
+  variant = 'primary',
+  disabled = false,
+  onPress,
+  buttonRef,
+}: ButtonProps) {
   if (!onPress) {
     return (
       <View style={[styles.button, styles[variant], disabled && styles.disabled]}>
@@ -22,6 +30,7 @@ export function Button({ label, variant = 'primary', disabled = false, onPress }
 
   return (
     <Pressable
+      ref={buttonRef}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

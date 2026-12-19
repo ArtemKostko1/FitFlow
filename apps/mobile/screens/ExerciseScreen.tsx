@@ -1,6 +1,14 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import {
   AdaptiveContent,
@@ -19,6 +27,25 @@ import { colors, dimensions, spacing, typography } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'Exercise'>;
 
 export function ExerciseScreen({ navigation, route }: Props) {
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
+  const backRef = useRef<ComponentRef<typeof View>>(null);
+
+  useLayoutEffect(() => {
+    if (Platform.OS === 'web') {
+      (backRef.current as unknown as HTMLElement | null)?.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', () => {
+      if (Platform.OS !== 'web') return;
+
+      const container = containerRef.current as unknown as HTMLElement | null;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && container?.contains(active)) active.blur();
+    });
+  }, [navigation]);
+
   const {
     data: program,
     loading,
@@ -29,9 +56,10 @@ export function ExerciseScreen({ navigation, route }: Props) {
   const estimatedDurationSeconds = repetitions * 5;
 
   return (
-    <ScreenContainer includeTopInset>
+    <ScreenContainer containerRef={containerRef} includeTopInset>
       <AdaptiveContent contentContainerStyle={styles.content} keyboardAware>
         <Pressable
+          ref={backRef}
           accessibilityRole="button"
           accessibilityLabel="Назад"
           onPress={() => navigation.goBack()}

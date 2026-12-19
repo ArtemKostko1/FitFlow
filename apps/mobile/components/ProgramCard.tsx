@@ -1,3 +1,4 @@
+import { useRef, type ComponentRef } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, dimensions, spacing, typography } from '../theme';
@@ -8,7 +9,7 @@ export type ProgramCardProps = {
   durationMinutes: number;
   level: string;
   isFavorite: boolean;
-  onStart?: () => void;
+  onStart: (button: ComponentRef<typeof View> | null) => void;
   onToggleFavorite: () => void;
 };
 
@@ -20,6 +21,8 @@ export function ProgramCard({
   onStart,
   onToggleFavorite,
 }: ProgramCardProps) {
+  const startButtonRef = useRef<ComponentRef<typeof View>>(null);
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -52,7 +55,11 @@ export function ProgramCard({
           {durationMinutes} мин · {level}
         </Text>
       </View>
-      <Button label="Начать" onPress={onStart} />
+      <Button
+        label="Начать"
+        buttonRef={startButtonRef}
+        onPress={() => onStart(startButtonRef.current)}
+      />
     </View>
   );
 }
