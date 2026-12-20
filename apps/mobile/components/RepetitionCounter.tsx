@@ -8,6 +8,7 @@ export type RepetitionCounterProps = {
   repetitions: number;
   estimatedDurationSeconds: number;
   onCommit: (draft: string) => void;
+  onDraftChange?: (draft: string | null) => void;
   onAdjust: (delta: number, draft: string | null) => void;
 };
 
@@ -16,11 +17,13 @@ export function RepetitionCounter({
   estimatedDurationSeconds,
   onCommit,
   onAdjust,
+  onDraftChange,
 }: RepetitionCounterProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const draftRef = useRef<string | null>(null);
   const updateDraft = (value: string | null) => {
     draftRef.current = value;
+    onDraftChange?.(value);
     setDraft(value);
   };
   const adjust = (delta: number) => {

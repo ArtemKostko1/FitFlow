@@ -1,12 +1,12 @@
 @baseUrl = http://localhost:3000
 
-### Все шесть программ — 200
+### Все программы — 200
 GET {{baseUrl}}/api/programs
 
-### Начальный уровень — 200, три программы
+### Начальный уровень — 200
 GET {{baseUrl}}/api/programs?level=beginner
 
-### Средний уровень — 200, три программы
+### Средний уровень — 200
 GET {{baseUrl}}/api/programs?level=intermediate
 
 ### Неизвестный уровень — 400
@@ -18,59 +18,71 @@ GET {{baseUrl}}/api/programs/1
 ### Отсутствующая программа — 404
 GET {{baseUrl}}/api/programs/999
 
-### Первый пользователь — 201, (90 / 60) минут × 5 ккал/мин = 8 ккал после округления
+### Полная тренировка — 201, всего 200 с, упражнения 90 с, 8 ккал
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 1, "durationSeconds": 90, "userKey": "student@example.com" }
+{"attemptId": "manual-attempt-0001", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
-### Второй пользователь — 201, (60 / 60) минут × 8 ккал/мин = 8 ккал
+### Повтор — 200 и прежняя запись
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 4, "durationSeconds": 60, "userKey": "other@example.com" }
+{"attemptId": "manual-attempt-0001", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
-### История — 200, две записи, новые первыми
+### Конфликт attemptId — 409
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{"attemptId": "manual-attempt-0001", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 31, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
+
+### Досрочное завершение второго пользователя — 201, всего 170 с, упражнения 60 с, 5 ккал
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{"attemptId": "manual-attempt-0002", "programId": 1, "userKey": "other@example.com", "status": "interrupted", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 40, "restSeconds": 110}, {"exerciseId": 2, "repetitions": 10, "status": "incomplete", "durationSeconds": 20, "restSeconds": null}, {"exerciseId": 3, "repetitions": 12, "status": "not_started", "durationSeconds": 0, "restSeconds": null}]}
+
+### История — две записи
 GET {{baseUrl}}/api/workouts
 
-### Только первый пользователь — 200, одна запись
+### История первого пользователя
 GET {{baseUrl}}/api/workouts?userKey=student%40example.com
 
-### Только второй пользователь — 200, одна запись
+### История второго пользователя
 GET {{baseUrl}}/api/workouts?userKey=other%40example.com
 
-### Пустая история пользователя — 200, []
+### Пустая история
 GET {{baseUrl}}/api/workouts?userKey=nobody%40example.com
 
 ### Неизвестная программа — 400
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 999, "durationSeconds": 60, "userKey": "student@example.com" }
+{"attemptId": "manual-attempt-0003", "programId": 999, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
-### Длительность не положительная — 400
+### Недопустимые повторения — 400
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 1, "durationSeconds": 0, "userKey": "student@example.com" }
+{"attemptId": "manual-attempt-0004", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 0, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
-### Длительность строкой — 400
+### Отрицательное время отдыха — 400
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 1, "durationSeconds": "60", "userKey": "student@example.com" }
+{"attemptId": "manual-attempt-0005", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": -1}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
 ### Пустой пользователь — 400
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 1, "durationSeconds": 60, "userKey": "  " }
+{"attemptId": "manual-attempt-0006", "programId": 1, "userKey": "  ", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
 ### Вычисляемое поле клиента — 400
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{ "programId": 1, "durationSeconds": 60, "userKey": "student@example.com", "calories": 999 }
+{"attemptId": "manual-attempt-0007", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}], "calories": 999}
 
 ### Неверный JSON — 400
 POST {{baseUrl}}/api/workouts
@@ -78,11 +90,11 @@ Content-Type: application/json
 
 { "programId": 1,
 
-### После ошибок всё ещё две записи — 200
+### После ошибок всё ещё две записи
 GET {{baseUrl}}/api/workouts
 
-### Пустой фильтр пользователя — 400
+### Пустой фильтр — 400
 GET {{baseUrl}}/api/workouts?userKey=
 
-### Неизвестный маршрут — 404 JSON
+### Неизвестный маршрут — 404
 GET {{baseUrl}}/api/unknown

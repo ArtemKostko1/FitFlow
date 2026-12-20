@@ -6,7 +6,7 @@ import { Button } from './Button';
 
 export type ProgramCardProps = {
   title: string;
-  durationMinutes: number;
+  durationLabel: string;
   level: string;
   isFavorite: boolean;
   onStart: (button: ComponentRef<typeof View> | null) => void;
@@ -15,7 +15,7 @@ export type ProgramCardProps = {
 
 export function ProgramCard({
   title,
-  durationMinutes,
+  durationLabel,
   level,
   isFavorite,
   onStart,
@@ -52,7 +52,7 @@ export function ProgramCard({
           style={styles.clock}
         />
         <Text style={styles.details}>
-          {durationMinutes} мин · {level}
+          {durationLabel} · {level}
         </Text>
       </View>
       <Button
