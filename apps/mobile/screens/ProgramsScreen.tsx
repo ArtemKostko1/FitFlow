@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 
 import { Button, NavigationBar, ProgramCard, ScreenContainer } from '../components';
+import { useWorkoutSettings } from '../context/WorkoutSettingsContext';
+import { programSeconds, secondsLabel } from '../utils/workout';
 import { useFetch } from '../hooks/useFetch';
 import { programLevelLabels, type Program, type ProgramLevel } from '../types/program';
 import type { RootStackParamList } from '../navigation/types';
@@ -39,6 +41,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
     });
   }, [navigation]);
 
+  const { settings } = useWorkoutSettings();
   const [mode, setMode] = useState<'all' | 'favorites'>('all');
   const [level, setLevel] = useState<ProgramLevel | 'all'>('all');
   const path = level === 'all' ? '/api/programs' : `/api/programs?level=${level}`;
@@ -99,7 +102,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
           />
         }
         data={visiblePrograms}
-        extraData={favoriteIds}
+        extraData={settings}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             {loading ? null : error ? (
@@ -131,7 +134,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
           <View style={styles.cardContainer}>
             <ProgramCard
               title={program.title}
-              durationMinutes={program.durationMinutes}
+              durationLabel={secondsLabel(programSeconds(program, settings[program.id]))}
               level={programLevelLabels[program.level]}
               isFavorite={favoriteIds.includes(program.id)}
               onToggleFavorite={() => onToggleFavorite(program.id)}

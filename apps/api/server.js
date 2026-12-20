@@ -4,6 +4,7 @@ import { programs } from './data/programs.js';
 
 const app = express();
 const workouts = [];
+const attemptKeys = new Map();
 let nextWorkoutId = 1;
 
 // Не журналируем путь или query: в них могут оказаться персональные данные.
@@ -44,42 +45,118 @@ function normalizeUserKey(value) {
 
 app.post('/api/workouts', (req, res) => {
   const body = req.body;
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return res.status(400).json({ error: 'Тело запроса должно быть JSON-объектом' });
-  }
-  if (Object.keys(body).some((key) => !['programId', 'durationSeconds', 'userKey'].includes(key))) {
-    return res.status(400).json({ error: 'Тело запроса содержит неизвестные поля' });
-  }
-  if (!Number.isSafeInteger(body.programId) || body.programId < 1) {
-    return res.status(400).json({ error: 'programId должен быть положительным целым числом' });
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).some(
+      (key) => !['programId', 'userKey', 'attemptId', 'status', 'exercises'].includes(key),
+    )
+  ) {
+    return res.status(400).json({ error: 'Некорректное тело запроса' });
   }
   const program = programs.find((item) => item.id === body.programId);
-  if (!program) return res.status(400).json({ error: 'Программа не существует' });
-  if (
-    !Number.isInteger(body.durationSeconds) ||
-    body.durationSeconds < 1 ||
-    body.durationSeconds > 86400
-  ) {
-    return res
-      .status(400)
-      .json({ error: 'durationSeconds должен быть целым числом от 1 до 86400' });
-  }
+  if (!Number.isSafeInteger(body.programId) || !program)
+    return res.status(400).json({ error: 'Программа не существует' });
   const userKey = normalizeUserKey(body.userKey);
-  if (!userKey || userKey.length > 254) {
-    return res
-      .status(400)
-      .json({ error: 'userKey должен быть непустой строкой длиной до 254 символов' });
+  if (!userKey || userKey.length > 254)
+    return res.status(400).json({ error: 'Некорректный userKey' });
+  if (typeof body.attemptId !== 'string' || !/^[a-zA-Z0-9-]{16,100}$/.test(body.attemptId))
+    return res.status(400).json({ error: 'Некорректный attemptId' });
+  if (
+    !['completed', 'interrupted'].includes(body.status) ||
+    !Array.isArray(body.exercises) ||
+    body.exercises.length !== program.exercises.length
+  )
+    return res.status(400).json({ error: 'Некорректный состав тренировки' });
+  let phase = 'completed';
+  let total = 0;
+  let exerciseSeconds = 0;
+  const exercises = [];
+  for (let i = 0; i < body.exercises.length; i++) {
+    const item = body.exercises[i];
+    const source = program.exercises[i];
+    if (
+      !item ||
+      typeof item !== 'object' ||
+      Array.isArray(item) ||
+      Object.keys(item).some(
+        (key) =>
+          !['exerciseId', 'repetitions', 'status', 'durationSeconds', 'restSeconds'].includes(key),
+      ) ||
+      item.exerciseId !== source.id ||
+      !Number.isInteger(item.repetitions) ||
+      item.repetitions < 1 ||
+      item.repetitions > 999 ||
+      !['completed', 'incomplete', 'not_started'].includes(item.status) ||
+      !Number.isInteger(item.durationSeconds) ||
+      item.durationSeconds < 0 ||
+      (item.restSeconds !== null && (!Number.isInteger(item.restSeconds) || item.restSeconds < 0))
+    )
+      return res.status(400).json({ error: 'Некорректный результат упражнения' });
+    if (
+      (phase !== 'completed' && item.status !== 'not_started') ||
+      (item.status === 'not_started' &&
+        (item.durationSeconds !== 0 || item.restSeconds !== null)) ||
+      (item.status !== 'completed' && item.restSeconds !== null) ||
+      (item.status === 'completed' &&
+        (i === body.exercises.length - 1 ? item.restSeconds !== null : item.restSeconds === null))
+    )
+      return res.status(400).json({ error: 'Некорректный порядок упражнений или отдыха' });
+    if (item.status !== 'completed') phase = item.status;
+    total += item.durationSeconds + (item.restSeconds ?? 0);
+    exerciseSeconds += item.durationSeconds;
+    exercises.push({
+      exerciseId: source.id,
+      title: source.title,
+      repetitions: item.repetitions,
+      status: item.status,
+      durationSeconds: item.durationSeconds,
+      restSeconds: item.restSeconds,
+    });
+  }
+  if (
+    total < 1 ||
+    total > 86400 ||
+    body.exercises[0].status === 'not_started' ||
+    (body.status === 'completed') !== (phase === 'completed')
+  )
+    return res.status(400).json({ error: 'Некорректная длительность или статус тренировки' });
+  const request = {
+    programId: program.id,
+    userKey,
+    status: body.status,
+    exercises: body.exercises.map(
+      ({ exerciseId, repetitions, status, durationSeconds, restSeconds }) => ({
+        exerciseId,
+        repetitions,
+        status,
+        durationSeconds,
+        restSeconds,
+      }),
+    ),
+  };
+  const existing = workouts.find((item) => item.attemptId === body.attemptId);
+  if (existing) {
+    if (attemptKeys.get(body.attemptId) !== JSON.stringify(request))
+      return res.status(409).json({ error: 'attemptId уже использован для другой тренировки' });
+    return res.status(200).json(existing);
   }
   const workout = {
+    attemptId: body.attemptId,
     id: nextWorkoutId++,
     programId: program.id,
     programTitle: program.title,
-    durationSeconds: body.durationSeconds,
-    calories: Math.round((body.durationSeconds / 60) * program.caloriesPerMinute),
+    durationSeconds: total,
+    exerciseSeconds,
+    status: body.status,
+    exercises,
+    calories: Math.round((exerciseSeconds / 60) * program.caloriesPerMinute),
     userKey,
     createdAt: new Date().toISOString(),
   };
   workouts.unshift(workout);
+  attemptKeys.set(body.attemptId, JSON.stringify(request));
   return res.status(201).json(workout);
 });
 

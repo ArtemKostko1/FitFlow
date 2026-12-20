@@ -3,7 +3,7 @@ export type ProgramLevel = 'beginner' | 'intermediate';
 export type Program = {
   id: number;
   title: string;
-  durationMinutes: number;
+  exercises: { id: number; title: string; repetitions: number }[];
   level: ProgramLevel;
   description: string;
   caloriesPerMinute: number;

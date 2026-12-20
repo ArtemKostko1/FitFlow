@@ -49,7 +49,7 @@ Inter указан в макете, но файлы шрифта и его по�
 - `Button`: `label: string`, `variant?: 'primary' | 'secondary' | 'danger'`, `disabled?: boolean`, `onPress?: () => void`. По умолчанию primary; disabled блокирует нажатие, а без onPress отображается неинтерактивное представление.
 - `Input`: `label: string`, `error?: string` и стандартные `TextInputProps`, включая `value`, `onChangeText` и `style`. Внутри использует `FormField`: подпись выводится один раз и по умолчанию служит `accessibilityLabel`; ошибка отображается под полем и добавляется к существующему `accessibilityHint`. На регистрации поля не управляются состоянием React.
 - `FormField`: `label: string`, `error?: string`, `children: ReactNode`; выводит подпись, содержимое и непустую ошибку с токенами темы. `Input` уже включает эту обёртку, поэтому дополнительно оборачивать его не нужно. При использовании с другим элементом вызывающий код отвечает за доступную подпись и связь ошибки с элементом.
-- `ProgramCard`: `title: string`, `durationMinutes: number`, `level: string`, `isFavorite: boolean`, `onStart?: () => void`. Сердце только отображает состояние; заполненная и контурная иконки и значок времени используют локальные PNG с tintColor, как и нижняя навигация.
+- `ProgramCard`: `title: string`, `durationLabel: string`, `level: string`, `isFavorite: boolean`, `onStart`, `onToggleFavorite`. Сердце только отображает состояние; заполненная и контурная иконки и значок времени используют локальные PNG с tintColor, как и нижняя навигация.
 - `NavigationBar`: `activeTab: NavigationTab`, `onTabPress: (tab: NavigationTab) => void`; `NavigationTab` — `Programs | Progress | Profile`. Нажатие активного пункта не вызывает callback. Контурные иконки гантели, графика и пользователя отображаются через React Native Image из локальных прозрачных PNG (1x, 2x, 3x); они выполнены с толщиной линии 2 dp, размером 24 dp и отступом 4 dp до подписи. `tintColor` задаёт тот же активный или неактивный цвет, что и текст.
 - `ScreenContainer`: `children: ReactNode`, `footer?: ReactNode`, `includeTopInset?: boolean`, `padded?: boolean`; область контента по умолчанию имеет боковые отступы 24 и занимает свободное место, `padded={false}` отключает эти отступы для содержимого на всю доступную ширину. Footer расположен отдельно по всей ширине с верхней границей и белым фоном. Без footer нижняя безопасная область относится к контенту; с footer она покрыта его фоном, а элементы находятся внутри безопасной области. По умолчанию верхнюю безопасную область обрабатывает заголовок стека; на экранах без заголовка её можно включить через `includeTopInset`. Встроенной прокрутки нет.
 
@@ -66,7 +66,7 @@ Inter указан в макете, но файлы шрифта и его по�
 ## Компоненты прогресса и профиля LR3-08
 
 - `StatCard`: `label: string`, `value: string`, `variant?: 'default' | 'accent'`; акцентный вариант увеличивает значение, показатели передаются извне.
-- `WorkoutHistoryCard`: `title: string`, `durationMinutes: number`, `dateLabel: string`; отображает статичный статус завершённой тренировки.
+- `WorkoutHistoryCard`: `title`, `durationSeconds`, `dateLabel`, `calories`, `status`, `exercises`; показывает статус, результаты упражнений и отдых.
 - `ProfileInfoCard`: `label: string`, `value: string`; используется для двух полей внутри общей карточки профиля.
 
 Для аватара используется локальная контурная иконка пользователя, `colors.avatarBackground` (`#E2EFE7`) и `dimensions.avatarSize` (64 dp), определённые по PNG-референсу. Заголовки стека и нижняя панель сохраняют существующие правила Safe Area.

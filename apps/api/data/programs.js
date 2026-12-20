@@ -3,7 +3,11 @@ export const programs = [
   {
     id: 1,
     title: 'Всё тело',
-    durationMinutes: 25,
+    exercises: [
+      { id: 1, title: 'Приседания', repetitions: 12 },
+      { id: 2, title: 'Отжимания', repetitions: 10 },
+      { id: 3, title: 'Планка с касанием плеч', repetitions: 12 },
+    ],
     level: 'beginner',
     description: 'Тренировка всего тела.',
     caloriesPerMinute: 5,
@@ -11,7 +15,11 @@ export const programs = [
   {
     id: 2,
     title: 'Сильный корпус',
-    durationMinutes: 20,
+    exercises: [
+      { id: 1, title: 'Скручивания', repetitions: 15 },
+      { id: 2, title: 'Велосипед', repetitions: 16 },
+      { id: 3, title: 'Подъём ног', repetitions: 12 },
+    ],
     level: 'intermediate',
     description: 'Тренировка мышц корпуса.',
     caloriesPerMinute: 6,
@@ -19,7 +27,11 @@ export const programs = [
   {
     id: 3,
     title: 'Утренняя разминка',
-    durationMinutes: 10,
+    exercises: [
+      { id: 1, title: 'Повороты корпуса', repetitions: 10 },
+      { id: 2, title: 'Шаги на месте', repetitions: 20 },
+      { id: 3, title: 'Наклоны', repetitions: 10 },
+    ],
     level: 'beginner',
     description: 'Лёгкая утренняя разминка.',
     caloriesPerMinute: 3,
@@ -27,7 +39,11 @@ export const programs = [
   {
     id: 4,
     title: 'Кардиотренировка',
-    durationMinutes: 30,
+    exercises: [
+      { id: 1, title: 'Шаги на месте', repetitions: 20 },
+      { id: 2, title: 'Выпады', repetitions: 12 },
+      { id: 3, title: 'Прыжки на месте', repetitions: 20 },
+    ],
     level: 'intermediate',
     description: 'Тренировка выносливости.',
     caloriesPerMinute: 8,
@@ -35,7 +51,11 @@ export const programs = [
   {
     id: 5,
     title: 'Растяжка',
-    durationMinutes: 15,
+    exercises: [
+      { id: 1, title: 'Наклоны', repetitions: 10 },
+      { id: 2, title: 'Выпады с растяжкой', repetitions: 10 },
+      { id: 3, title: 'Повороты корпуса', repetitions: 10 },
+    ],
     level: 'beginner',
     description: 'Упражнения на гибкость.',
     caloriesPerMinute: 3,
@@ -43,7 +63,11 @@ export const programs = [
   {
     id: 6,
     title: 'Силовая тренировка',
-    durationMinutes: 40,
+    exercises: [
+      { id: 1, title: 'Приседания', repetitions: 15 },
+      { id: 2, title: 'Отжимания', repetitions: 12 },
+      { id: 3, title: 'Выпады', repetitions: 12 },
+    ],
     level: 'intermediate',
     description: 'Тренировка силы.',
     caloriesPerMinute: 7,
