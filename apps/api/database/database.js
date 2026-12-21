@@ -9,6 +9,11 @@ const workoutMigration = readFileSync(
   new URL('../data/002-workout-history.sql', import.meta.url),
   'utf8',
 );
+const favoritesMigration = readFileSync(
+  new URL('../data/003-favorites.sql', import.meta.url),
+  'utf8',
+);
+const migrations = [workoutMigration, favoritesMigration];
 const defaultPath = fileURLToPath(new URL('../data/fitflow.sqlite', import.meta.url));
 
 function readSchema(db) {
@@ -26,7 +31,7 @@ function initialize(path) {
     const temporaryDb = new DatabaseSync(temporaryPath);
     try {
       temporaryDb.exec(catalogMigration);
-      temporaryDb.exec(`BEGIN; ${workoutMigration} COMMIT;`);
+      temporaryDb.exec(`BEGIN; ${migrations.join('\n')} COMMIT;`);
     } finally {
       temporaryDb.close();
     }
@@ -60,13 +65,16 @@ export function openDatabase(path = env.FITFLOW_DB_PATH || defaultPath) {
     db.exec('BEGIN IMMEDIATE');
     try {
       const { user_version: version } = db.prepare('PRAGMA user_version').get();
-      if (version === 1) {
-        assertSchema(db, expected);
-        db.exec(workoutMigration);
-      } else if (version !== 2) {
+      if (version < 1 || version > migrations.length + 1) {
         throw new Error('Неверная версия или схема базы данных');
       }
-      expected.exec(workoutMigration);
+      for (const [index, migration] of migrations.entries()) {
+        if (index + 1 >= version) {
+          assertSchema(db, expected);
+          db.exec(migration);
+        }
+        expected.exec(migration);
+      }
       assertSchema(db, expected);
       db.exec('COMMIT');
     } catch (error) {
