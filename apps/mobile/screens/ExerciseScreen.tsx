@@ -29,7 +29,6 @@ import {
   ScreenContainer,
   TimerDisplay,
 } from '../components';
-import { useUser } from '../context/UserContext';
 import { useWorkoutSettings } from '../context/WorkoutSettingsContext';
 import { useFetch } from '../hooks/useFetch';
 import { programLevelLabels, type Program } from '../types/program';
@@ -46,7 +45,8 @@ import {
 } from '../utils/workout';
 import { colors, dimensions, spacing, typography } from '../theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Exercise'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'Exercise'> & { userKey: string };
+type SettingsResponse = { exercises: { exerciseId: number; repetitions: number }[] };
 type Stage = {
   phase: 'exercise' | 'rest';
   index: number;
@@ -56,17 +56,26 @@ type Stage = {
 };
 const MAX_MS = 86400 * 1000;
 
-export function ExerciseScreen({ navigation, route }: Props) {
-  const { user } = useUser();
-  const { settings, save } = useWorkoutSettings();
+export function ExerciseScreen({ navigation, route, userKey }: Props) {
+  const { remember } = useWorkoutSettings();
   const containerRef = useRef<ComponentRef<typeof View>>(null);
   const backRef = useRef<ComponentRef<typeof View>>(null);
-  const {
-    data: program,
-    loading,
-    error,
-    retry,
-  } = useFetch<Program>(`/api/programs/${route.params.programId}`);
+  const programPath = '/api/programs/' + route.params.programId;
+  const settingsPath = programPath + '/settings';
+  const details = useFetch<Program>(programPath);
+  const settings = useFetch<SettingsResponse>(
+    settingsPath + '?userKey=' + encodeURIComponent(userKey),
+  );
+  const program = details.data;
+  const loading = details.loading || settings.loading;
+  const error = details.error ?? settings.error;
+  const baseline: Repetitions = Object.fromEntries(
+    settings.data?.exercises.map(({ exerciseId, repetitions }) => [exerciseId, repetitions]) ?? [],
+  );
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const settingsMutation = useRef<AbortController | null>(null);
+  useEffect(() => () => settingsMutation.current?.abort(), []);
   const [values, setValues] = useState<Repetitions>({});
   const valuesRef = useRef<Repetitions>({});
   const inputDrafts = useRef<Record<number, string | null>>({});
@@ -164,24 +173,63 @@ export function ExerciseScreen({ navigation, route }: Props) {
     return () => clearInterval(timer);
   }, [pending, submit]);
 
-  const start = () => {
-    if (!program || !foreground.current || startedRef.current) return;
-    const selected = { ...settings[program.id], ...valuesRef.current };
-    for (const item of program.exercises) {
+  const start = async () => {
+    if (
+      !program ||
+      !settings.data ||
+      !foreground.current ||
+      startedRef.current ||
+      settingsMutation.current
+    )
+      return;
+
+    const selected = { ...baseline, ...valuesRef.current };
+    const changes = program.exercises.flatMap((item) => {
       const draft = inputDrafts.current[item.id];
-      if (draft != null) selected[item.id] = normalizeRepetitions(draft);
-      selected[item.id] ??= item.repetitions;
+      const saved = baseline[item.id] ?? item.repetitions;
+      const repetitions =
+        draft == null ? (selected[item.id] ?? saved) : normalizeRepetitions(draft);
+      selected[item.id] = repetitions;
+      return repetitions === saved ? [] : [{ exerciseId: item.id, repetitions }];
+    });
+    setSettingsError(null);
+    if (changes.length > 0) {
+      const controller = new AbortController();
+      settingsMutation.current = controller;
+      setSavingSettings(true);
+      try {
+        await apiRequest<void>(
+          settingsPath,
+          controller.signal,
+          { userKey, exercises: changes },
+          'PATCH',
+        );
+        if (controller.signal.aborted) return;
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setSettingsError(
+            error instanceof Error ? error.message : 'Не удалось сохранить повторения.',
+          );
+        }
+        return;
+      } finally {
+        settingsMutation.current = null;
+        if (!controller.signal.aborted) setSavingSettings(false);
+      }
     }
+
     valuesRef.current = selected;
     setValues(selected);
-    save(program.id, selected);
+    remember(program.id, selected);
     const initial: Stage = { phase: 'exercise', index: 0, boundary: 0, boundaryMs: 0, results: [] };
     stageRef.current = initial;
     setStage(initial);
     startedRef.current = true;
     setStarted(true);
-    startRef.current = monotonicNow();
-    setRunning(true);
+    if (foreground.current) {
+      startRef.current = monotonicNow();
+      setRunning(true);
+    }
   };
   const resume = () => {
     if (!foreground.current || startRef.current !== null || elapsedRef.current >= MAX_MS) return;
@@ -195,7 +243,7 @@ export function ExerciseScreen({ navigation, route }: Props) {
       return;
     }
     const current = stageRef.current;
-    if (!program || !user || !current || finishing.current) return;
+    if (!program || !current || finishing.current) return;
     finishing.current = true;
     const total = Math.max(1, Math.ceil(measure() / 1000));
     pause();
@@ -225,7 +273,7 @@ export function ExerciseScreen({ navigation, route }: Props) {
     }
     const result: WorkoutSubmission = {
       programId: program.id,
-      userKey: user.email,
+      userKey,
       attemptId: createAttemptId(),
       status: full ? 'completed' : 'interrupted',
       exercises: results,
@@ -298,7 +346,7 @@ export function ExerciseScreen({ navigation, route }: Props) {
               <>
                 <Text style={styles.description}>
                   Примерное время:{' '}
-                  {secondsLabel(programSeconds(program, { ...settings[program.id], ...values }))} ·{' '}
+                  {secondsLabel(programSeconds(program, { ...baseline, ...values }))} ·{' '}
                   {programLevelLabels[program.level]}
                 </Text>
                 <View style={styles.exercise}>
@@ -308,15 +356,12 @@ export function ExerciseScreen({ navigation, route }: Props) {
                         {index + 1}. {exercise.title}
                       </Text>
                       <RepetitionCounter
+                        disabled={savingSettings}
                         repetitions={
-                          values[exercise.id] ??
-                          settings[program.id]?.[exercise.id] ??
-                          exercise.repetitions
+                          values[exercise.id] ?? baseline[exercise.id] ?? exercise.repetitions
                         }
                         estimatedDurationSeconds={
-                          (values[exercise.id] ??
-                            settings[program.id]?.[exercise.id] ??
-                            exercise.repetitions) * 5
+                          (values[exercise.id] ?? baseline[exercise.id] ?? exercise.repetitions) * 5
                         }
                         onDraftChange={(draft) => {
                           inputDrafts.current[exercise.id] = draft;
@@ -326,7 +371,7 @@ export function ExerciseScreen({ navigation, route }: Props) {
                           const base =
                             draft === null
                               ? (valuesRef.current[exercise.id] ??
-                                settings[program.id]?.[exercise.id] ??
+                                baseline[exercise.id] ??
                                 exercise.repetitions)
                               : normalizeRepetitions(draft);
                           updateValue(
@@ -339,7 +384,12 @@ export function ExerciseScreen({ navigation, route }: Props) {
                   ))}
                 </View>
                 <View style={styles.action}>
-                  <Button label="Начать тренировку" onPress={start} />
+                  {settingsError && <Text style={styles.errorText}>{settingsError}</Text>}
+                  <Button
+                    label={savingSettings ? 'Сохранение повторений…' : 'Начать тренировку'}
+                    disabled={savingSettings}
+                    onPress={() => void start()}
+                  />
                 </View>
               </>
             ) : (
@@ -414,7 +464,13 @@ export function ExerciseScreen({ navigation, route }: Props) {
           ) : (
             <View style={styles.errorContent}>
               <Text style={styles.errorText}>{error}</Text>
-              <Button label="Повторить" onPress={retry} />
+              <Button
+                label="Повторить"
+                onPress={() => {
+                  if (details.error) details.retry();
+                  if (settings.error) settings.retry();
+                }}
+              />
             </View>
           )}
         </View>

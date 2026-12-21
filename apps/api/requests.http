@@ -176,3 +176,69 @@ Content-Type: application/json
 
 ### После удаления — 200, programIds: []
 GET {{baseUrl}}/api/favorites?userKey=favorites-a%40example.test
+
+### Задача 05. Регистрация первого аккаунта — 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Repetitions A","email":"repetitions-a@example.test","password":"Repetitions-05"}
+
+### Регистрация второго аккаунта — 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Repetitions B","email":"repetitions-b@example.test","password":"Repetitions-05"}
+
+### Настройки новой программы у первого аккаунта — 200, [12, 10, 12]
+GET {{baseUrl}}/api/programs/1/settings?userKey=repetitions-a%40example.test
+
+### Одно упражнение, нормализация ключа — 204
+PATCH {{baseUrl}}/api/programs/1/settings
+Content-Type: application/json
+
+{"userKey":" REPETITIONS-A@EXAMPLE.TEST ","exercises":[{"exerciseId":1,"repetitions":20}]}
+
+### Два упражнения — 204
+PATCH {{baseUrl}}/api/programs/1/settings
+Content-Type: application/json
+
+{"userKey":"repetitions-a@example.test","exercises":[{"exerciseId":2,"repetitions":21},{"exerciseId":3,"repetitions":22}]}
+
+### Остальные строки сохранены — 200, [20, 21, 22]
+GET {{baseUrl}}/api/programs/1/settings?userKey=repetitions-a%40example.test
+
+### Второй аккаунт видит стандартные повторы — 200, [12, 10, 12]
+GET {{baseUrl}}/api/programs/1/settings?userKey=repetitions-b%40example.test
+
+### Некорректный диапазон — 400
+PATCH {{baseUrl}}/api/programs/1/settings
+Content-Type: application/json
+
+{"userKey":"repetitions-a@example.test","exercises":[{"exerciseId":1,"repetitions":30},{"exerciseId":2,"repetitions":1000}]}
+
+### Упражнение вне программы — 400, ни одна строка не меняется
+PATCH {{baseUrl}}/api/programs/1/settings
+Content-Type: application/json
+
+{"userKey":"repetitions-a@example.test","exercises":[{"exerciseId":1,"repetitions":30},{"exerciseId":999,"repetitions":50}]}
+
+### После ошибок — 200, [20, 21, 22]
+GET {{baseUrl}}/api/programs/1/settings?userKey=repetitions-a%40example.test
+
+### Нет ключа — 400
+GET {{baseUrl}}/api/programs/1/settings
+
+### Отсутствующий аккаунт важнее отсутствующей программы — 404, «Пользователь не найден»
+GET {{baseUrl}}/api/programs/999/settings?userKey=missing%40example.test
+
+### Отсутствующая программа — 404, «Программа не найдена»
+GET {{baseUrl}}/api/programs/999/settings?userKey=repetitions-a%40example.test
+
+### После перезапуска API с тем же файлом. Повторный вход — 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"repetitions-a@example.test","password":"Repetitions-05"}
+
+### Настройки после перезапуска — 200, [20, 21, 22]
+GET {{baseUrl}}/api/programs/1/settings?userKey=repetitions-a%40example.test

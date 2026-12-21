@@ -6,6 +6,7 @@ import { sanitizeRepetitionDraft } from '../utils/repetitions';
 
 export type RepetitionCounterProps = {
   repetitions: number;
+  disabled?: boolean;
   estimatedDurationSeconds: number;
   onCommit: (draft: string) => void;
   onDraftChange?: (draft: string | null) => void;
@@ -14,6 +15,7 @@ export type RepetitionCounterProps = {
 
 export function RepetitionCounter({
   repetitions,
+  disabled = false,
   estimatedDurationSeconds,
   onCommit,
   onAdjust,
@@ -40,6 +42,8 @@ export function RepetitionCounter({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Уменьшить количество повторений"
+          disabled={disabled}
+          accessibilityState={{ disabled }}
           onPress={() => adjust(-1)}
           style={styles.control}
         >
@@ -47,6 +51,7 @@ export function RepetitionCounter({
         </Pressable>
         <TextInput
           accessibilityLabel="Количество повторений"
+          editable={!disabled}
           keyboardType="number-pad"
           value={draft ?? String(repetitions)}
           onChangeText={(value) => updateDraft(sanitizeRepetitionDraft(value))}
@@ -59,6 +64,8 @@ export function RepetitionCounter({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Увеличить количество повторений"
+          disabled={disabled}
+          accessibilityState={{ disabled }}
           onPress={() => adjust(1)}
           style={styles.control}
         >
