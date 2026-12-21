@@ -1,12 +1,6 @@
-export type WorkoutStatistics = {
-  weeklyCalories: number;
+export type WeeklyStatistics = {
   workoutCount: number;
-  totalMinutes: number;
-};
-
-export type WorkoutHistoryEntry = {
-  id: string;
-  title: string;
-  durationMinutes: number;
-  dateLabel: string;
+  durationSeconds: number;
+  calories: number;
+  days: { date: string; calories: number }[];
 };
