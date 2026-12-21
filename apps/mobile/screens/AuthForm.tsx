@@ -13,14 +13,15 @@ type Props = {
 const validateEmail = (value: string) => {
   const email = value.trim();
   if (!email) return 'Введите электронную почту';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Введите корректную почту';
+  if (email.toLowerCase().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return 'Введите корректную почту';
   return undefined;
 };
 
 export function AuthForm({ mode, onSwitch }: Props) {
   const { register, login } = useUser();
   const isRegistration = mode === 'registration';
-  const { values, errors, handleChange, handleSubmit } = useForm(
+  const { values, errors, submissionError, submitting, handleChange, handleSubmit } = useForm(
     { name: '', email: '', password: '' },
     {
       name: (value) => {
@@ -36,15 +37,10 @@ export function AuthForm({ mode, onSwitch }: Props) {
         return undefined;
       },
     },
-    (formValues) => {
-      const result = isRegistration
+    (formValues) =>
+      isRegistration
         ? register(formValues.name, formValues.email, formValues.password)
-        : login(formValues.email, formValues.password);
-      if (result === 'duplicate') return { email: 'Пользователь с таким email уже существует' };
-      if (result === 'unknown') return { email: 'Пользователь с таким email не существует' };
-      if (result === 'password') return { password: 'Неверный пароль' };
-      return undefined;
-    },
+        : login(formValues.email, formValues.password),
   );
 
   return (
@@ -67,6 +63,7 @@ export function AuthForm({ mode, onSwitch }: Props) {
               label="Имя"
               placeholder="Введите имя"
               value={values.name}
+              editable={!submitting}
               onChangeText={(value) => handleChange('name', value)}
               error={errors.name}
             />
@@ -78,6 +75,7 @@ export function AuthForm({ mode, onSwitch }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
             value={values.email}
+            editable={!submitting}
             onChangeText={(value) => handleChange('email', value)}
             error={errors.email}
           />
@@ -88,11 +86,26 @@ export function AuthForm({ mode, onSwitch }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
             value={values.password}
+            editable={!submitting}
             onChangeText={(value) => handleChange('password', value)}
             error={errors.password}
           />
-          <Button label={isRegistration ? 'Зарегистрироваться' : 'Войти'} onPress={handleSubmit} />
-          <Pressable onPress={onSwitch} accessibilityRole="link">
+          {submissionError && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {submissionError}
+            </Text>
+          )}
+          <Button
+            label={submitting ? 'Подождите…' : isRegistration ? 'Зарегистрироваться' : 'Войти'}
+            onPress={handleSubmit}
+            disabled={submitting}
+          />
+          <Pressable
+            onPress={onSwitch}
+            disabled={submitting}
+            accessibilityRole="link"
+            accessibilityState={{ disabled: submitting }}
+          >
             <Text style={styles.link}>
               {isRegistration ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться'}
             </Text>
@@ -110,5 +123,6 @@ const styles = StyleSheet.create({
   title: { ...typography.subtitle, color: colors.text },
   subtitle: { ...typography.caption, color: colors.textSecondary },
   fields: { gap: spacing.lg },
+  error: { ...typography.caption, color: colors.error },
   link: { ...typography.body, color: colors.primary, textAlign: 'center' },
 });

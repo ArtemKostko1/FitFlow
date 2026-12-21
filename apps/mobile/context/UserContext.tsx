@@ -1,40 +1,27 @@
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { apiRequest } from '../api/client';
+
 type User = { name: string; email: string };
-type Account = User & { password: string };
-type AuthError = 'duplicate' | 'unknown' | 'password';
 type UserContextValue = {
   user: User | null;
-  register: (name: string, email: string, password: string) => AuthError | undefined;
-  login: (email: string, password: string) => AuthError | undefined;
+  register: (name: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 };
 
 const UserContext = createContext<UserContextValue | null>(null);
-const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const accounts = useRef<Account[]>([
-    { name: 'Artem Kostko', email: 'artem.kostko@mail.ru', password: '12345678' },
-  ]);
   const [user, setUser] = useState<User | null>(null);
 
-  function register(name: string, email: string, password: string): AuthError | undefined {
-    const normalizedEmail = normalizeEmail(email);
-    if (accounts.current.some((account) => account.email === normalizedEmail)) return 'duplicate';
-    const newUser = { name: name.trim(), email: normalizedEmail };
-    accounts.current.push({ ...newUser, password });
-    setUser(newUser);
-    return undefined;
+  async function register(name: string, email: string, password: string) {
+    setUser(await apiRequest<User>('/api/auth/register', undefined, { name, email, password }));
   }
 
-  function login(email: string, password: string): AuthError | undefined {
-    const account = accounts.current.find((item) => item.email === normalizeEmail(email));
-    if (!account) return 'unknown';
-    if (account.password !== password) return 'password';
-    setUser({ name: account.name, email: account.email });
-    return undefined;
+  async function login(email: string, password: string) {
+    setUser(await apiRequest<User>('/api/auth/login', undefined, { email, password }));
   }
 
   return (
