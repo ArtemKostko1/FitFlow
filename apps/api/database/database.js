@@ -1,0 +1,65 @@
+import { linkSync, lstatSync, mkdtempSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { env } from 'node:process';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath, URL } from 'node:url';
+
+const migration = readFileSync(new URL('../data/001-catalog.sql', import.meta.url), 'utf8');
+const defaultPath = fileURLToPath(new URL('../data/fitflow.sqlite', import.meta.url));
+
+function readSchema(db) {
+  return db
+    .prepare(
+      "SELECT name, type, tbl_name, sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name",
+    )
+    .all();
+}
+
+function initialize(path) {
+  const directory = mkdtempSync(join(dirname(path), '.fitflow-init-'));
+  const temporaryPath = join(directory, 'database.sqlite');
+  try {
+    const temporaryDb = new DatabaseSync(temporaryPath);
+    try {
+      temporaryDb.exec(migration);
+    } finally {
+      temporaryDb.close();
+    }
+
+    try {
+      // Publish without replacing an existing database if another process won the race.
+      linkSync(temporaryPath, path);
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+  } finally {
+    rmSync(temporaryPath, { force: true });
+    rmdirSync(directory);
+  }
+}
+
+export function openDatabase(path = env.FITFLOW_DB_PATH || defaultPath) {
+  const databasePath = resolve(path);
+  try {
+    lstatSync(databasePath);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    initialize(databasePath);
+  }
+
+  const db = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
+  const expected = new DatabaseSync(':memory:');
+  try {
+    expected.exec(migration);
+    const { user_version: version } = db.prepare('PRAGMA user_version').get();
+    if (version !== 1 || JSON.stringify(readSchema(db)) !== JSON.stringify(readSchema(expected))) {
+      throw new Error('Неверная версия или схема базы данных');
+    }
+    return db;
+  } catch (error) {
+    db.close();
+    throw new Error(`Не удалось открыть базу FitFlow: ${databasePath}`, { cause: error });
+  } finally {
+    expected.close();
+  }
+}

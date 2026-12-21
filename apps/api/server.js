@@ -1,8 +1,10 @@
 import express from 'express';
 import cors from 'cors';
-import { programs } from './data/programs.js';
+import { openDatabase } from './database/database.js';
+import { createProgramCatalog } from './database/programs.js';
 
 const app = express();
+const catalog = createProgramCatalog(openDatabase());
 const workouts = [];
 const attemptKeys = new Map();
 let nextWorkoutId = 1;
@@ -25,16 +27,13 @@ app.get('/api/programs', (req, res) => {
   if (level !== undefined && level !== 'beginner' && level !== 'intermediate') {
     return res.status(400).json({ error: 'Уровень должен быть beginner или intermediate' });
   }
-  return res.json(
-    level === undefined ? programs : programs.filter((program) => program.level === level),
-  );
+  return res.json(catalog.list(level));
 });
 
 app.get('/api/programs/:id', (req, res) => {
   const id = req.params.id;
-  const program = /^[1-9]\d*$/.test(id)
-    ? programs.find((item) => item.id === Number(id))
-    : undefined;
+  const program =
+    /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) ? catalog.get(Number(id)) : undefined;
   if (!program) return res.status(404).json({ error: 'Программа не найдена' });
   return res.json(program);
 });
@@ -55,9 +54,8 @@ app.post('/api/workouts', (req, res) => {
   ) {
     return res.status(400).json({ error: 'Некорректное тело запроса' });
   }
-  const program = programs.find((item) => item.id === body.programId);
-  if (!Number.isSafeInteger(body.programId) || !program)
-    return res.status(400).json({ error: 'Программа не существует' });
+  const program = Number.isSafeInteger(body.programId) ? catalog.get(body.programId) : undefined;
+  if (!program) return res.status(400).json({ error: 'Программа не существует' });
   const userKey = normalizeUserKey(body.userKey);
   if (!userKey || userKey.length > 254)
     return res.status(400).json({ error: 'Некорректный userKey' });
