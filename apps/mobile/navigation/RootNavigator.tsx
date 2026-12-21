@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useState } from 'react';
 
 import { useUser } from '../context/UserContext';
 import { ExerciseScreen } from '../screens/ExerciseScreen';
@@ -12,14 +13,22 @@ import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function RootNavigator({
-  favoriteIds,
-  onToggleFavorite,
-}: {
-  favoriteIds: number[];
-  onToggleFavorite: (id: number) => void;
-}) {
+export function RootNavigator() {
   const { user } = useUser();
+  const [favoritesByEmail, setFavoritesByEmail] = useState<Record<string, number[]>>({});
+  const favoriteIds = (user && favoritesByEmail[user.email]) || [];
+
+  function toggleFavorite(id: number) {
+    if (!user) return;
+    const { email } = user;
+    setFavoritesByEmail((current) => {
+      const ids = current[email] ?? [];
+      return {
+        ...current,
+        [email]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id],
+      };
+    });
+  }
 
   return (
     <Stack.Navigator
@@ -51,7 +60,7 @@ export function RootNavigator({
               <ProgramsScreen
                 {...props}
                 favoriteIds={favoriteIds}
-                onToggleFavorite={onToggleFavorite}
+                onToggleFavorite={toggleFavorite}
               />
             )}
           </Stack.Screen>

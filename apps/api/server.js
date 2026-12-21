@@ -1,10 +1,13 @@
 import express from 'express';
 import cors from 'cors';
+import { createAuthHandlers } from './auth.js';
 import { openDatabase } from './database/database.js';
 import { createProgramCatalog } from './database/programs.js';
 
 const app = express();
-const catalog = createProgramCatalog(openDatabase());
+const db = openDatabase();
+const catalog = createProgramCatalog(db);
+const auth = createAuthHandlers(db);
 const workouts = [];
 const attemptKeys = new Map();
 let nextWorkoutId = 1;
@@ -17,10 +20,13 @@ app.use((req, res, next) => {
 app.use(cors());
 app.use(express.json());
 
-app.use('/api/programs', (_req, res, next) => {
+app.use(['/api/programs', '/api/auth'], (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
+
+app.post('/api/auth/register', auth.register);
+app.post('/api/auth/login', auth.login);
 
 app.get('/api/programs', (req, res) => {
   const { level } = req.query;
