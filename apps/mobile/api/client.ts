@@ -19,6 +19,7 @@ export async function apiRequest<T>(
   path: string,
   signal?: AbortSignal,
   body?: unknown,
+  method = body === undefined ? 'GET' : 'POST',
 ): Promise<T> {
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -32,23 +33,28 @@ export async function apiRequest<T>(
         abort();
       }, REQUEST_TIMEOUT_MS);
     });
-    return await Promise.race([requestJson<T>(path, controller.signal, body), deadline]);
+    return await Promise.race([requestJson<T>(path, controller.signal, body, method), deadline]);
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener('abort', abort);
   }
 }
 
-async function requestJson<T>(path: string, signal: AbortSignal, body?: unknown): Promise<T> {
+async function requestJson<T>(
+  path: string,
+  signal: AbortSignal,
+  body: unknown,
+  method: string,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       signal,
       cache: 'no-store',
+      method,
       ...(body === undefined
         ? {}
         : {
-            method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
           }),
@@ -57,6 +63,8 @@ async function requestJson<T>(path: string, signal: AbortSignal, body?: unknown)
     if (signal?.aborted) throw error;
     throw new Error('Не удалось подключиться к серверу. Проверьте сеть и адрес API.');
   }
+
+  if (response.status === 204) return undefined as T;
 
   if (!response.ok) {
     let message = `Ошибка сервера (${response.status}). Попробуйте ещё раз.`;

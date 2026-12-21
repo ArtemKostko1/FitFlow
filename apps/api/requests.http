@@ -98,3 +98,81 @@ GET {{baseUrl}}/api/workouts?userKey=
 
 ### Неизвестный маршрут — 404
 GET {{baseUrl}}/api/unknown
+
+### Задача 04. Регистрация первого аккаунта — 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Favorites A","email":"favorites-a@example.test","password":"Favorites-04"}
+
+### Регистрация второго аккаунта — 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Favorites B","email":"favorites-b@example.test","password":"Favorites-04"}
+
+### Новое избранное — 200, programIds: []
+GET {{baseUrl}}/api/favorites?userKey=favorites-a%40example.test
+
+### Добавление с нормализацией ключа — 204, пустое тело
+PUT {{baseUrl}}/api/favorites/1
+Content-Type: application/json
+
+{"userKey":" FAVORITES-A@example.test "}
+
+### Повтор добавления — 204
+PUT {{baseUrl}}/api/favorites/1
+Content-Type: application/json
+
+{"userKey":"favorites-a@example.test"}
+
+### Избранное первого аккаунта — 200, programIds: [1]
+GET {{baseUrl}}/api/favorites?userKey=favorites-a%40example.test
+
+### Избранное второго аккаунта — 200, programIds: []
+GET {{baseUrl}}/api/favorites?userKey=favorites-b%40example.test
+
+### Нет ключа — 400
+GET {{baseUrl}}/api/favorites
+
+### Неверный ID важнее отсутствующего аккаунта — 400
+PUT {{baseUrl}}/api/favorites/0
+Content-Type: application/json
+
+{"userKey":"missing@example.test"}
+
+### Отсутствующий аккаунт важнее отсутствующей программы — 404, «Пользователь не найден»
+DELETE {{baseUrl}}/api/favorites/999
+Content-Type: application/json
+
+{"userKey":"missing@example.test"}
+
+### Отсутствующая программа — 404, «Программа не найдена»
+DELETE {{baseUrl}}/api/favorites/999
+Content-Type: application/json
+
+{"userKey":"favorites-a@example.test"}
+
+### После перезапуска API с тем же файлом. Повторный вход — 200
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"favorites-a@example.test","password":"Favorites-04"}
+
+### Избранное после перезапуска — 200, programIds: [1]
+GET {{baseUrl}}/api/favorites?userKey=favorites-a%40example.test
+
+### Удаление — 204
+DELETE {{baseUrl}}/api/favorites/1
+Content-Type: application/json
+
+{"userKey":"favorites-a@example.test"}
+
+### Повтор удаления — 204
+DELETE {{baseUrl}}/api/favorites/1
+Content-Type: application/json
+
+{"userKey":"favorites-a@example.test"}
+
+### После удаления — 200, programIds: []
+GET {{baseUrl}}/api/favorites?userKey=favorites-a%40example.test

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import { Button, NavigationBar, ProgramCard, ScreenContainer } from '../components';
+import { apiRequest } from '../api/client';
 import { useWorkoutSettings } from '../context/WorkoutSettingsContext';
 import { programSeconds, secondsLabel } from '../utils/workout';
 import { useFetch } from '../hooks/useFetch';
@@ -21,11 +22,10 @@ import type { RootStackParamList } from '../navigation/types';
 import { colors, dimensions, spacing, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Programs'> & {
-  favoriteIds: number[];
-  onToggleFavorite: (id: number) => void;
+  userKey: string;
 };
 
-export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Props) {
+export function ProgramsScreen({ navigation, userKey }: Props) {
   const containerRef = useRef<ComponentRef<typeof View>>(null);
   const returnFocusRef = useRef<ComponentRef<typeof View> | null>(null);
   const fallbackFocusRef = useRef<ComponentRef<typeof View>>(null);
@@ -45,12 +45,47 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
   const [mode, setMode] = useState<'all' | 'favorites'>('all');
   const [level, setLevel] = useState<ProgramLevel | 'all'>('all');
   const path = level === 'all' ? '/api/programs' : `/api/programs?level=${level}`;
-  const { data, loading, error, retry } = useFetch<Program[]>(path);
+  const catalog = useFetch<Program[]>(path);
+  const favorites = useFetch<{ programIds: number[] }>(
+    `/api/favorites?userKey=${encodeURIComponent(userKey)}`,
+  );
+  const mutation = useRef<AbortController | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => () => mutation.current?.abort(), []);
+
+  function reloadFavorites() {
+    setSaveError(null);
+    favorites.retry();
+  }
+
+  async function toggleFavorite(id: number) {
+    if (!favorites.data || mutation.current || saveError) return;
+    const controller = new AbortController();
+    mutation.current = controller;
+    setSaving(true);
+    try {
+      const method = favorites.data.programIds.includes(id) ? 'DELETE' : 'PUT';
+      await apiRequest<void>(`/api/favorites/${id}`, controller.signal, { userKey }, method);
+      if (!controller.signal.aborted) reloadFavorites();
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить избранное.');
+      }
+    } finally {
+      mutation.current = null;
+      if (!controller.signal.aborted) setSaving(false);
+    }
+  }
+
+  const favoriteIds = favorites.data?.programIds ?? [];
+  const loading = catalog.loading || (mode === 'favorites' && favorites.loading);
   const visiblePrograms =
     mode === 'all'
-      ? (data ?? [])
-      : (data ?? []).filter((program) => favoriteIds.includes(program.id));
-  const isEmpty = !loading && !error && visiblePrograms.length === 0;
+      ? (catalog.data ?? [])
+      : (catalog.data ?? []).filter((program) => favoriteIds.includes(program.id));
+  const isEmpty = !loading && !catalog.error && !favorites.error && visiblePrograms.length === 0;
   return (
     <ScreenContainer
       containerRef={containerRef}
@@ -89,6 +124,17 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
             </Pressable>
           ))}
         </View>
+        {(favorites.error || saveError) && (
+          <View style={styles.favoriteFeedback}>
+            <Text accessibilityLiveRegion="polite" style={styles.empty}>
+              {favorites.error || saveError}
+            </Text>
+            <Button label="Обновить избранное" onPress={reloadFavorites} />
+          </View>
+        )}
+        {saving && (
+          <ActivityIndicator accessibilityLabel="Сохранение избранного" color={colors.primary} />
+        )}
       </View>
       <FlatList
         scrollIndicatorInsets={{ right: 0 }}
@@ -96,7 +142,10 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         refreshControl={
           <RefreshControl
             refreshing={false}
-            onRefresh={retry}
+            onRefresh={() => {
+              catalog.retry();
+              if (!mutation.current) reloadFavorites();
+            }}
             tintColor={colors.primary}
             colors={[colors.primary]}
           />
@@ -105,20 +154,22 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         extraData={settings}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            {loading ? null : error ? (
+            {loading ? null : catalog.error ? (
               <>
-                <Text style={styles.empty}>{error}</Text>
-                <Button label="Повторить" onPress={retry} />
+                <Text style={styles.empty}>{catalog.error}</Text>
+                <Button label="Повторить" onPress={catalog.retry} />
               </>
             ) : mode === 'favorites' ? (
-              <>
-                <Image
-                  source={require('../assets/programs/heart-remove.png')}
-                  accessible={false}
-                  style={styles.emptyIcon}
-                />
-                <Text style={styles.empty}>Нет избранных программ для выбранного уровня</Text>
-              </>
+              favorites.data && (
+                <>
+                  <Image
+                    source={require('../assets/programs/heart-remove.png')}
+                    accessible={false}
+                    style={styles.emptyIcon}
+                  />
+                  <Text style={styles.empty}>Нет избранных программ для выбранного уровня</Text>
+                </>
+              )
             ) : (
               <Text style={styles.empty}>Программы не найдены</Text>
             )}
@@ -127,7 +178,7 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
         keyExtractor={(program) => String(program.id)}
         contentContainerStyle={[
           styles.content,
-          (isEmpty || loading || !!error) && styles.emptyContent,
+          (isEmpty || loading || !!catalog.error) && styles.emptyContent,
         ]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item: program }) => (
@@ -137,7 +188,8 @@ export function ProgramsScreen({ navigation, favoriteIds, onToggleFavorite }: Pr
               durationLabel={secondsLabel(programSeconds(program, settings[program.id]))}
               level={programLevelLabels[program.level]}
               isFavorite={favoriteIds.includes(program.id)}
-              onToggleFavorite={() => onToggleFavorite(program.id)}
+              favoriteDisabled={!favorites.data || saving || !!saveError}
+              onToggleFavorite={() => void toggleFavorite(program.id)}
               onStart={(button) => {
                 if (Platform.OS === 'web') {
                   returnFocusRef.current = button;
@@ -172,6 +224,7 @@ const styles = StyleSheet.create({
   },
   content: { paddingBottom: spacing.lg },
   cardContainer: { paddingHorizontal: dimensions.screenPadding },
+  favoriteFeedback: { gap: spacing.sm },
   listHeader: {
     gap: spacing.lg,
     paddingVertical: spacing.lg,

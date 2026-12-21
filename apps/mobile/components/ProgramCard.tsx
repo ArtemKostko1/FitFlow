@@ -9,6 +9,7 @@ export type ProgramCardProps = {
   durationLabel: string;
   level: string;
   isFavorite: boolean;
+  favoriteDisabled: boolean;
   onStart: (button: ComponentRef<typeof View> | null) => void;
   onToggleFavorite: () => void;
 };
@@ -18,6 +19,7 @@ export function ProgramCard({
   durationLabel,
   level,
   isFavorite,
+  favoriteDisabled,
   onStart,
   onToggleFavorite,
 }: ProgramCardProps) {
@@ -29,9 +31,10 @@ export function ProgramCard({
         <Text style={styles.title}>{title}</Text>
         <Pressable
           onPress={onToggleFavorite}
+          disabled={favoriteDisabled}
           accessibilityRole="button"
           accessibilityLabel={`${isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}: ${title}`}
-          accessibilityState={{ selected: isFavorite }}
+          accessibilityState={{ selected: isFavorite, disabled: favoriteDisabled }}
           hitSlop={8}
         >
           <Image

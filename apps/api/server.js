@@ -4,11 +4,13 @@ import { createAuthHandlers } from './auth.js';
 import { openDatabase } from './database/database.js';
 import { createProgramCatalog } from './database/programs.js';
 import { createWorkoutHistory } from './database/workouts.js';
+import { createFavoriteHandlers } from './favorites.js';
 
 const app = express();
 const db = openDatabase();
 const catalog = createProgramCatalog(db);
 const auth = createAuthHandlers(db);
+const favorites = createFavoriteHandlers(db);
 const workouts = createWorkoutHistory(db);
 
 // Не журналируем путь или query: в них могут оказаться персональные данные.
@@ -19,13 +21,16 @@ app.use((req, res, next) => {
 app.use(cors());
 app.use(express.json());
 
-app.use(['/api/programs', '/api/auth'], (_req, res, next) => {
+app.use(['/api/programs', '/api/auth', '/api/favorites'], (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
 
 app.post('/api/auth/register', auth.register);
 app.post('/api/auth/login', auth.login);
+app.get('/api/favorites', favorites.list);
+app.put('/api/favorites/:programId', favorites.add);
+app.delete('/api/favorites/:programId', favorites.remove);
 
 app.get('/api/programs', (req, res) => {
   const { level } = req.query;

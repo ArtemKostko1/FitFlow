@@ -1,12 +1,12 @@
+export function readAccountEmail(value) {
+  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return email;
+}
+
 function readCredentials(body) {
-  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const email = readAccountEmail(body?.email);
   const password = body?.password;
-  if (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    typeof password !== 'string' ||
-    !password
-  ) {
+  if (!email || typeof password !== 'string' || !password) {
     return undefined;
   }
   return { email, password };
