@@ -10,7 +10,7 @@ type FetchState<T> = {
   loading: boolean;
 };
 
-export function useFetch<T>(path: string) {
+export function useFetch<T>(path: string, { keepDataWhileLoading = false } = {}) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<FetchState<T>>({
     path,
@@ -48,7 +48,11 @@ export function useFetch<T>(path: string) {
   return {
     ...(state.path === path && state.attempt === attempt
       ? state
-      : { data: null, error: null, loading: true }),
+      : {
+          data: keepDataWhileLoading && state.path === path ? state.data : null,
+          error: null,
+          loading: true,
+        }),
     retry,
   };
 }

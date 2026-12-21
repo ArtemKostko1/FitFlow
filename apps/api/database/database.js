@@ -13,7 +13,11 @@ const favoritesMigration = readFileSync(
   new URL('../data/003-favorites.sql', import.meta.url),
   'utf8',
 );
-const migrations = [workoutMigration, favoritesMigration];
+const repetitionsMigration = readFileSync(
+  new URL('../data/004-repetitions.sql', import.meta.url),
+  'utf8',
+);
+const migrations = [workoutMigration, favoritesMigration, repetitionsMigration];
 const defaultPath = fileURLToPath(new URL('../data/fitflow.sqlite', import.meta.url));
 
 function readSchema(db) {

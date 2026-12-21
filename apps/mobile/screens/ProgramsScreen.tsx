@@ -48,6 +48,7 @@ export function ProgramsScreen({ navigation, userKey }: Props) {
   const catalog = useFetch<Program[]>(path);
   const favorites = useFetch<{ programIds: number[] }>(
     `/api/favorites?userKey=${encodeURIComponent(userKey)}`,
+    { keepDataWhileLoading: true },
   );
   const mutation = useRef<AbortController | null>(null);
   const [saving, setSaving] = useState(false);
@@ -61,7 +62,7 @@ export function ProgramsScreen({ navigation, userKey }: Props) {
   }
 
   async function toggleFavorite(id: number) {
-    if (!favorites.data || mutation.current || saveError) return;
+    if (!favorites.data || favorites.loading || mutation.current || saveError) return;
     const controller = new AbortController();
     mutation.current = controller;
     setSaving(true);
@@ -80,7 +81,7 @@ export function ProgramsScreen({ navigation, userKey }: Props) {
   }
 
   const favoriteIds = favorites.data?.programIds ?? [];
-  const loading = catalog.loading || (mode === 'favorites' && favorites.loading);
+  const loading = catalog.loading || (mode === 'favorites' && favorites.loading && !favorites.data);
   const visiblePrograms =
     mode === 'all'
       ? (catalog.data ?? [])
@@ -131,9 +132,6 @@ export function ProgramsScreen({ navigation, userKey }: Props) {
             </Text>
             <Button label="Обновить избранное" onPress={reloadFavorites} />
           </View>
-        )}
-        {saving && (
-          <ActivityIndicator accessibilityLabel="Сохранение избранного" color={colors.primary} />
         )}
       </View>
       <FlatList
@@ -188,7 +186,7 @@ export function ProgramsScreen({ navigation, userKey }: Props) {
               durationLabel={secondsLabel(programSeconds(program, settings[program.id]))}
               level={programLevelLabels[program.level]}
               isFavorite={favoriteIds.includes(program.id)}
-              favoriteDisabled={!favorites.data || saving || !!saveError}
+              favoriteDisabled={!favorites.data || favorites.loading || saving || !!saveError}
               onToggleFavorite={() => void toggleFavorite(program.id)}
               onStart={(button) => {
                 if (Platform.OS === 'web') {

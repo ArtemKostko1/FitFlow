@@ -5,12 +5,14 @@ import { openDatabase } from './database/database.js';
 import { createProgramCatalog } from './database/programs.js';
 import { createWorkoutHistory } from './database/workouts.js';
 import { createFavoriteHandlers } from './favorites.js';
+import { createRepetitionHandlers } from './repetitions.js';
 
 const app = express();
 const db = openDatabase();
 const catalog = createProgramCatalog(db);
 const auth = createAuthHandlers(db);
 const favorites = createFavoriteHandlers(db);
+const repetitions = createRepetitionHandlers(db);
 const workouts = createWorkoutHistory(db);
 
 // Не журналируем путь или query: в них могут оказаться персональные данные.
@@ -39,6 +41,9 @@ app.get('/api/programs', (req, res) => {
   }
   return res.json(catalog.list(level));
 });
+
+app.get('/api/programs/:id/settings', repetitions.read);
+app.patch('/api/programs/:id/settings', repetitions.write);
 
 app.get('/api/programs/:id', (req, res) => {
   const id = req.params.id;
