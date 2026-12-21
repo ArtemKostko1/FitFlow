@@ -242,3 +242,39 @@ Content-Type: application/json
 
 ### Настройки после перезапуска — 200, [20, 21, 22]
 GET {{baseUrl}}/api/programs/1/settings?userKey=repetitions-a%40example.test
+
+### Задача 06. Регистрация для проверки прогресса — 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"Weekly Stats","email":"stats@example.test","password":"WeeklyStats-06"}
+
+### Пустая неделя — 200, три нулевых итога и семь нулевых дней
+GET {{baseUrl}}/api/stats/weekly?userKey=stats%40example.test
+
+### Нет ключа — 400 с { error }
+GET {{baseUrl}}/api/stats/weekly
+
+### Повтор ключа в query — 400 с { error }
+GET {{baseUrl}}/api/stats/weekly?userKey=stats%40example.test&userKey=other
+
+### Полная тренировка — 201, 200 с и 8 ккал
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{"attemptId":"weekly-stats-completed","programId":1,"userKey":"stats@example.test","status":"completed","exercises":[{"exerciseId":1,"repetitions":12,"status":"completed","durationSeconds":30,"restSeconds":20},{"exerciseId":2,"repetitions":10,"status":"completed","durationSeconds":30,"restSeconds":90},{"exerciseId":3,"repetitions":12,"status":"completed","durationSeconds":30,"restSeconds":null}]}
+
+### Досрочная тренировка — 201, 170 с и 5 ккал
+POST {{baseUrl}}/api/workouts
+Content-Type: application/json
+
+{"attemptId":"weekly-stats-interrupted","programId":1,"userKey":"stats@example.test","status":"interrupted","exercises":[{"exerciseId":1,"repetitions":12,"status":"completed","durationSeconds":40,"restSeconds":110},{"exerciseId":2,"repetitions":10,"status":"incomplete","durationSeconds":20,"restSeconds":null},{"exerciseId":3,"repetitions":12,"status":"not_started","durationSeconds":0,"restSeconds":null}]}
+
+### Нормализованный ключ — 200, 2 тренировки, 370 с, 13 ккал в пределах одной недели
+GET {{baseUrl}}/api/stats/weekly?userKey=%20STATS%40EXAMPLE.TEST%20
+
+### Другой ключ — 200, все итоги нулевые
+GET {{baseUrl}}/api/stats/weekly?userKey=another-stats-user
+
+### После перезапуска с тем же файлом в пределах той же недели — те же показатели
+GET {{baseUrl}}/api/stats/weekly?userKey=stats%40example.test

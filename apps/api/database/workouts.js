@@ -11,6 +11,10 @@ const history = `
 `;
 const historyOrder = 'ORDER BY w.id DESC, r.position';
 
+export function normalizeUserKey(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
 function collectWorkouts(rows) {
   const workouts = [];
   for (const {

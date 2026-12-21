@@ -14,52 +14,79 @@ import {
 import { useUser } from '../context/UserContext';
 import { useFetch } from '../hooks/useFetch';
 
+import type { WeeklyStatistics } from '../types/progress';
 import type { Workout } from '../types/workout';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, dimensions, spacing, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Progress'>;
 
+const weekdays = [
+  'Понедельник',
+  'Вторник',
+  'Среда',
+  'Четверг',
+  'Пятница',
+  'Суббота',
+  'Воскресенье',
+];
+
 export function ProgressScreen({ navigation }: Props) {
   const { user } = useUser();
-  const { data, loading, error, retry } = useFetch<Workout[]>(
-    `/api/workouts?userKey=${encodeURIComponent(user?.email ?? '')}`,
-  );
+  const query = `userKey=${encodeURIComponent(user?.email ?? '')}`;
+  const { data, loading, error, retry } = useFetch<Workout[]>(`/api/workouts?${query}`);
+  const {
+    data: weekly,
+    loading: weeklyLoading,
+    error: weeklyError,
+    retry: retryWeekly,
+  } = useFetch<WeeklyStatistics>(`/api/stats/weekly?${query}`);
   useFocusEffect(
     useCallback(() => {
       retry();
-    }, [retry]),
+      retryWeekly();
+    }, [retry, retryWeekly]),
   );
-  const weekStart = new Date();
-  weekStart.setHours(0, 0, 0, 0);
-  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-  const week = (data ?? []).filter(
-    (item) => new Date(item.createdAt).getTime() >= weekStart.getTime(),
-  );
-  const totalSeconds = week.reduce((sum, item) => sum + item.durationSeconds, 0);
   return (
     <ScreenContainer
       footer={<NavigationBar activeTab="Progress" onTabPress={(tab) => navigation.replace(tab)} />}
     >
       <AdaptiveContent contentContainerStyle={styles.content}>
-        {!loading && !error && (
+        <Text style={styles.heading}>За эту неделю</Text>
+        {weeklyLoading && <ActivityIndicator color={colors.primary} />}
+        {weeklyError && (
           <>
-            <Text style={styles.heading}>За эту неделю</Text>
+            <Text style={styles.empty}>{weeklyError}</Text>
+            <Button label="Повторить загрузку статистики" onPress={retryWeekly} />
+          </>
+        )}
+        {weekly && (
+          <>
             <StatCard
               label="Калории за неделю"
-              value={`${week.reduce((sum, item) => sum + item.calories, 0)} ккал`}
+              value={`${weekly.calories} ккал`}
               variant="accent"
             />
             <View style={styles.summary}>
               <View style={styles.summaryItem}>
-                <StatCard label="Тренировки" value={`${week.length}`} />
+                <StatCard label="Тренировки" value={`${weekly.workoutCount}`} />
               </View>
               <View style={styles.summaryItem}>
                 <StatCard
                   label="Общее время"
-                  value={`${Math.floor(totalSeconds / 60)} мин ${totalSeconds % 60} сек`}
+                  value={`${Math.floor(weekly.durationSeconds / 60)} мин ${weekly.durationSeconds % 60} сек`}
                 />
               </View>
+            </View>
+            <View style={styles.daily}>
+              {weekly.days.map(({ date, calories }, index) => (
+                <View key={date} style={styles.day}>
+                  <Text style={styles.dayText}>
+                    {weekdays[index]} {date.slice(8, 10)}.{date.slice(5, 7)}
+                  </Text>
+                  <Text style={styles.dayText}>{calories} ккал</Text>
+                </View>
+              ))}
             </View>
           </>
         )}
@@ -97,6 +124,16 @@ const styles = StyleSheet.create({
   heading: { ...typography.subtitle, color: colors.text },
   summary: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   summaryItem: { flexGrow: 1, flexBasis: 0, minWidth: dimensions.navigationHeight },
+  daily: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: dimensions.borderRadius,
+    padding: dimensions.cardPadding,
+    gap: spacing.sm,
+  },
+  day: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm },
+  dayText: { ...typography.body, color: colors.text },
   historyHeading: { ...typography.subtitle, color: colors.text, marginTop: spacing.sm },
   history: { gap: spacing.sm },
   empty: { ...typography.body, color: colors.textSecondary },

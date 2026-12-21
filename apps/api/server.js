@@ -3,9 +3,10 @@ import cors from 'cors';
 import { createAuthHandlers } from './auth.js';
 import { openDatabase } from './database/database.js';
 import { createProgramCatalog } from './database/programs.js';
-import { createWorkoutHistory } from './database/workouts.js';
+import { createWorkoutHistory, normalizeUserKey } from './database/workouts.js';
 import { createFavoriteHandlers } from './favorites.js';
 import { createRepetitionHandlers } from './repetitions.js';
+import { createWeeklyStatsHandler } from './weekly-stats.js';
 
 const app = express();
 const db = openDatabase();
@@ -23,7 +24,7 @@ app.use((req, res, next) => {
 app.use(cors());
 app.use(express.json());
 
-app.use(['/api/programs', '/api/auth', '/api/favorites'], (_req, res, next) => {
+app.use(['/api/programs', '/api/auth', '/api/favorites', '/api/stats'], (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
@@ -33,6 +34,7 @@ app.post('/api/auth/login', auth.login);
 app.get('/api/favorites', favorites.list);
 app.put('/api/favorites/:programId', favorites.add);
 app.delete('/api/favorites/:programId', favorites.remove);
+app.get('/api/stats/weekly', createWeeklyStatsHandler(db));
 
 app.get('/api/programs', (req, res) => {
   const { level } = req.query;
@@ -52,10 +54,6 @@ app.get('/api/programs/:id', (req, res) => {
   if (!program) return res.status(404).json({ error: 'Программа не найдена' });
   return res.json(program);
 });
-
-function normalizeUserKey(value) {
-  return typeof value === 'string' ? value.trim().toLowerCase() : '';
-}
 
 function hasExerciseFields(item) {
   return (
