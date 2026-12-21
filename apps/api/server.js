@@ -3,14 +3,13 @@ import cors from 'cors';
 import { createAuthHandlers } from './auth.js';
 import { openDatabase } from './database/database.js';
 import { createProgramCatalog } from './database/programs.js';
+import { createWorkoutHistory } from './database/workouts.js';
 
 const app = express();
 const db = openDatabase();
 const catalog = createProgramCatalog(db);
 const auth = createAuthHandlers(db);
-const workouts = [];
-const attemptKeys = new Map();
-let nextWorkoutId = 1;
+const workouts = createWorkoutHistory(db);
 
 // Не журналируем путь или query: в них могут оказаться персональные данные.
 app.use((req, res, next) => {
@@ -48,6 +47,44 @@ function normalizeUserKey(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
 
+function hasExerciseFields(item) {
+  return (
+    item &&
+    typeof item === 'object' &&
+    !Array.isArray(item) &&
+    Object.keys(item).every((key) =>
+      ['exerciseId', 'repetitions', 'status', 'durationSeconds', 'restSeconds'].includes(key),
+    )
+  );
+}
+
+function snapshotRequest({ programId, status, exercises }, userKey) {
+  if (
+    !Number.isSafeInteger(programId) ||
+    !Array.isArray(exercises) ||
+    !exercises.every(
+      (item) =>
+        hasExerciseFields(item) && (item.restSeconds === null || Number.isFinite(item.restSeconds)),
+    )
+  )
+    return;
+
+  return JSON.stringify({
+    programId,
+    userKey,
+    status,
+    exercises: exercises.map(
+      ({ exerciseId, repetitions, status, durationSeconds, restSeconds }) => ({
+        exerciseId,
+        repetitions,
+        status,
+        durationSeconds,
+        restSeconds,
+      }),
+    ),
+  });
+}
+
 app.post('/api/workouts', (req, res) => {
   const body = req.body;
   if (
@@ -60,13 +97,20 @@ app.post('/api/workouts', (req, res) => {
   ) {
     return res.status(400).json({ error: 'Некорректное тело запроса' });
   }
+  const userKey = normalizeUserKey(body.userKey);
+  const validAttemptId =
+    typeof body.attemptId === 'string' && /^[a-zA-Z0-9-]{16,100}$/.test(body.attemptId);
+  const requestSnapshot = snapshotRequest(body, userKey);
+  if (validAttemptId && requestSnapshot !== undefined) {
+    const saved = workouts.replay(body.attemptId, requestSnapshot);
+    if (saved) return res.status(200).json(saved);
+  }
+
   const program = Number.isSafeInteger(body.programId) ? catalog.get(body.programId) : undefined;
   if (!program) return res.status(400).json({ error: 'Программа не существует' });
-  const userKey = normalizeUserKey(body.userKey);
   if (!userKey || userKey.length > 254)
     return res.status(400).json({ error: 'Некорректный userKey' });
-  if (typeof body.attemptId !== 'string' || !/^[a-zA-Z0-9-]{16,100}$/.test(body.attemptId))
-    return res.status(400).json({ error: 'Некорректный attemptId' });
+  if (!validAttemptId) return res.status(400).json({ error: 'Некорректный attemptId' });
   if (
     !['completed', 'interrupted'].includes(body.status) ||
     !Array.isArray(body.exercises) ||
@@ -81,13 +125,7 @@ app.post('/api/workouts', (req, res) => {
     const item = body.exercises[i];
     const source = program.exercises[i];
     if (
-      !item ||
-      typeof item !== 'object' ||
-      Array.isArray(item) ||
-      Object.keys(item).some(
-        (key) =>
-          !['exerciseId', 'repetitions', 'status', 'durationSeconds', 'restSeconds'].includes(key),
-      ) ||
+      !hasExerciseFields(item) ||
       item.exerciseId !== source.id ||
       !Number.isInteger(item.repetitions) ||
       item.repetitions < 1 ||
@@ -126,29 +164,8 @@ app.post('/api/workouts', (req, res) => {
     (body.status === 'completed') !== (phase === 'completed')
   )
     return res.status(400).json({ error: 'Некорректная длительность или статус тренировки' });
-  const request = {
-    programId: program.id,
-    userKey,
-    status: body.status,
-    exercises: body.exercises.map(
-      ({ exerciseId, repetitions, status, durationSeconds, restSeconds }) => ({
-        exerciseId,
-        repetitions,
-        status,
-        durationSeconds,
-        restSeconds,
-      }),
-    ),
-  };
-  const existing = workouts.find((item) => item.attemptId === body.attemptId);
-  if (existing) {
-    if (attemptKeys.get(body.attemptId) !== JSON.stringify(request))
-      return res.status(409).json({ error: 'attemptId уже использован для другой тренировки' });
-    return res.status(200).json(existing);
-  }
   const workout = {
     attemptId: body.attemptId,
-    id: nextWorkoutId++,
     programId: program.id,
     programTitle: program.title,
     durationSeconds: total,
@@ -159,21 +176,22 @@ app.post('/api/workouts', (req, res) => {
     userKey,
     createdAt: new Date().toISOString(),
   };
-  workouts.unshift(workout);
-  attemptKeys.set(body.attemptId, JSON.stringify(request));
-  return res.status(201).json(workout);
+  const result = workouts.save(workout, requestSnapshot);
+  if (result.status === 409)
+    return res.status(409).json({ error: 'attemptId уже использован для другой тренировки' });
+  return res.status(result.status).json(result.workout);
 });
 
 app.get('/api/workouts', (req, res) => {
   const { userKey } = req.query;
-  if (userKey === undefined) return res.json(workouts);
+  if (userKey === undefined) return res.json(workouts.list());
   const normalized = normalizeUserKey(userKey);
   if (!normalized || normalized.length > 254) {
     return res
       .status(400)
       .json({ error: 'userKey должен быть непустой строкой длиной до 254 символов' });
   }
-  return res.json(workouts.filter((workout) => workout.userKey === normalized));
+  return res.json(workouts.list(normalized));
 });
 
 app.use((req, res) => res.status(404).json({ error: 'Маршрут не найден' }));
