@@ -4,7 +4,11 @@ import { env } from 'node:process';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, URL } from 'node:url';
 
-const migration = readFileSync(new URL('../data/001-catalog.sql', import.meta.url), 'utf8');
+const catalogMigration = readFileSync(new URL('../data/001-catalog.sql', import.meta.url), 'utf8');
+const workoutMigration = readFileSync(
+  new URL('../data/002-workout-history.sql', import.meta.url),
+  'utf8',
+);
 const defaultPath = fileURLToPath(new URL('../data/fitflow.sqlite', import.meta.url));
 
 function readSchema(db) {
@@ -21,7 +25,8 @@ function initialize(path) {
   try {
     const temporaryDb = new DatabaseSync(temporaryPath);
     try {
-      temporaryDb.exec(migration);
+      temporaryDb.exec(catalogMigration);
+      temporaryDb.exec(`BEGIN; ${workoutMigration} COMMIT;`);
     } finally {
       temporaryDb.close();
     }
@@ -50,10 +55,23 @@ export function openDatabase(path = env.FITFLOW_DB_PATH || defaultPath) {
   const db = new DatabaseSync(databasePath, { enableForeignKeyConstraints: true });
   const expected = new DatabaseSync(':memory:');
   try {
-    expected.exec(migration);
-    const { user_version: version } = db.prepare('PRAGMA user_version').get();
-    if (version !== 1 || JSON.stringify(readSchema(db)) !== JSON.stringify(readSchema(expected))) {
-      throw new Error('Неверная версия или схема базы данных');
+    db.exec('PRAGMA busy_timeout = 5000');
+    expected.exec(catalogMigration);
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const { user_version: version } = db.prepare('PRAGMA user_version').get();
+      if (version === 1) {
+        assertSchema(db, expected);
+        db.exec(workoutMigration);
+      } else if (version !== 2) {
+        throw new Error('Неверная версия или схема базы данных');
+      }
+      expected.exec(workoutMigration);
+      assertSchema(db, expected);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
     }
     return db;
   } catch (error) {
@@ -61,5 +79,11 @@ export function openDatabase(path = env.FITFLOW_DB_PATH || defaultPath) {
     throw new Error(`Не удалось открыть базу FitFlow: ${databasePath}`, { cause: error });
   } finally {
     expected.close();
+  }
+}
+
+function assertSchema(db, expected) {
+  if (JSON.stringify(readSchema(db)) !== JSON.stringify(readSchema(expected))) {
+    throw new Error('Неверная версия или схема базы данных');
   }
 }

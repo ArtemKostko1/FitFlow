@@ -24,11 +24,11 @@ Content-Type: application/json
 
 {"attemptId": "manual-attempt-0001", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
-### Повтор — 200 и прежняя запись
+### Повтор с нормализацией ключа — 200 и прежняя запись
 POST {{baseUrl}}/api/workouts
 Content-Type: application/json
 
-{"attemptId": "manual-attempt-0001", "programId": 1, "userKey": "student@example.com", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
+{"attemptId": "manual-attempt-0001", "programId": 1, "userKey": " STUDENT@EXAMPLE.COM ", "status": "completed", "exercises": [{"exerciseId": 1, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": 20}, {"exerciseId": 2, "repetitions": 10, "status": "completed", "durationSeconds": 30, "restSeconds": 90}, {"exerciseId": 3, "repetitions": 12, "status": "completed", "durationSeconds": 30, "restSeconds": null}]}
 
 ### Конфликт attemptId — 409
 POST {{baseUrl}}/api/workouts
